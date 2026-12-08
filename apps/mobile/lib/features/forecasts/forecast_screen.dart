@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/api_client.dart';
 import '../../domain/models.dart';
 import '../../presentation/widgets.dart';
+import 'forecast_evaluation.dart';
 
 class ForecastScreen extends StatefulWidget {
   final ApiClient api;
@@ -132,37 +133,17 @@ class _ForecastResult extends StatelessWidget {
           'Fonte simulée : ${number(result.melt, 'mm')} d’équivalent eau.',
         ),
       ),
-      SectionCard(
-        title: 'Évaluation sur données synthétiques',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Modèle retenu : ${result.h2oSelected ? 'H2O AutoML' : 'Persistance'}.\n'
-              'Candidat H2O : ${result.candidate}.\n'
-              'Erreur sur le test : ${_decimal(result.modelError, 'points de pourcentage')}, '
-              'contre ${_decimal(result.persistenceError, 'points')} en conservant le dernier taux.',
-            ),
-            const SizedBox(height: 8),
-            Text('Run MLflow : ${result.runId}'),
-          ],
-        ),
-      ),
+      ForecastEvaluationCard(result.evaluation),
     ],
   );
 }
 
 class _Forecast {
   final DateTime targetDate, issuedDate;
-  final String mountainPoint, candidate, runId;
-  final double rain,
-      snow,
-      temperature,
-      initialSnow,
-      melt,
-      modelError,
-      persistenceError;
-  final bool h2oSelected;
+  final String mountainPoint;
+  final double rain, snow, temperature, initialSnow, melt;
+  final ForecastEvaluation evaluation;
+  bool get h2oSelected => evaluation.h2oSelected;
   final List<_ReservoirForecast> reservoirs;
 
   factory _Forecast.fromJson(Json json) {
@@ -175,15 +156,10 @@ class _Forecast {
         weather['kind'] != 'weather_model_forecast') {
       throw const FormatException('Contrat de prévision DEMO incompatible.');
     }
-    return _Forecast._(
-      json,
-      weather,
-      json['conditions'] as Json,
-      json['metrics_synthetic_only'] as Json,
-    );
+    return _Forecast._(json, weather, json['conditions'] as Json);
   }
 
-  _Forecast._(Json json, Json weather, Json scenario, Json metrics)
+  _Forecast._(Json json, Json weather, Json scenario)
     : targetDate = DateTime.parse(json['target_date'] as String),
       issuedDate = DateTime.parse(weather['issue_date'] as String),
       mountainPoint = weather['mountain_point'] as String,
@@ -192,13 +168,7 @@ class _Forecast {
       temperature = (scenario['forecast_temperature_c'] as num).toDouble(),
       initialSnow = (scenario['snow_water_mm'] as num).toDouble(),
       melt = (scenario['forecast_melt_mm'] as num).toDouble(),
-      h2oSelected = json['selected_on_synthetic_validation'] == 'h2o_automl',
-      candidate = json['h2o_candidate'] as String,
-      runId = json['mlflow_run_id'] as String,
-      modelError = ((metrics['test_selected'] as Json)['mae_pp'] as num)
-          .toDouble(),
-      persistenceError =
-          ((metrics['test_persistence'] as Json)['mae_pp'] as num).toDouble(),
+      evaluation = ForecastEvaluation.fromJson(json),
       reservoirs = (json['reservoirs'] as List)
           .map((item) => _ReservoirForecast.fromJson(item as Json))
           .toList(growable: false);

@@ -23,12 +23,14 @@ export function HistoryPanel({
   sources,
   selector,
   compact = false,
+  highlightDate,
 }: {
   rows: Measurement[];
   name: string;
   sources: Source[];
   selector?: React.ReactNode;
   compact?: boolean;
+  highlightDate?: string;
 }) {
   const { historyMetric } = usePreferences();
   const [metricOverride, setMetric] = useState<HistoryMetric | null>(null);
@@ -103,6 +105,7 @@ export function HistoryPanel({
             name={name}
             sources={sources}
             compact={compact}
+            highlightDate={highlightDate}
           />
           <details
             className={`history-extra ${compact ? "compact" : "expanded"}`}
@@ -139,7 +142,10 @@ export function HistoryPanel({
                   <tbody>
                     {rows.map((row) => (
                       <tr key={row.id}>
-                        <th scope="row">{dateLabel(row.observation_date)}</th>
+                        <th scope="row">
+                          {dateLabel(row.observation_date)}
+                          {row.observation_date === highlightDate && " · Relevé signalé"}
+                        </th>
                         <td>{numberLabel(row.storage_mm3)}</td>
                         <td>{numberLabel(row.filling_rate_pct)}</td>
                         <td>

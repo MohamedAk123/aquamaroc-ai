@@ -168,6 +168,7 @@ def test_quality_journal_modes_file_filter_and_coverage(client, seeded):
     entry = client.get(base + "/imports").json()["items"][0]
     assert entry["id"] == run_id and len(entry["sha256"]) == 64
     assert "archive_path" not in entry
+    assert entry["resource_url"] is None
     response = client.get(base + "/issues", params={"run_id": run_id, "open_only": True}).json()
     assert response["total"] == 1
     assert response["items"][0]["row"] == 7

@@ -18,9 +18,12 @@ export interface VariationReview {
       storage_mm3: string;
       delta_1d_mm3: string;
       delta_7d_mm3: string;
+      source_id: string;
+      file_sha256: string;
     }[];
   } | null;
 }
+export type VariationFinding = NonNullable<VariationReview["report"]>["findings"][number];
 export type DataKind = "DEMO" | "OFFICIAL" | "UNVERIFIED";
 export interface Page<T> {
   items: T[];
@@ -107,6 +110,7 @@ export interface ImportEntry {
   sha256: string;
   source_title: string;
   source_checked_at: string | null;
+  resource_url?: string | null;
   started_at: string;
   completed_at: string | null;
   status: string;

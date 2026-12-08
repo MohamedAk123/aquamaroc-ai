@@ -1,0 +1,64 @@
+{
+  "data_kind": "DEMO",
+  "task": "Estimation rétrospective de l’apport journalier (Mm³)",
+  "data_source": "Simulateur hydrologique AquaMaroc, barrage fictif DEMO A",
+  "dataset_sha256": "e20757c324e65f4310353323f1094408280ad21fd54837b5bf277bb24bef42b0",
+  "seed": 42,
+  "versions": {
+    "flaml": "2.8.0",
+    "catboost": "1.2.10",
+    "xgboost": "2.1.4",
+    "lightgbm": "4.7.0"
+  },
+  "features": [
+    "rain_mm",
+    "melt_mm",
+    "previous_inflow_mm3"
+  ],
+  "target": "inflow_mm3",
+  "max_trials": 3,
+  "trees_per_trial": 128,
+  "budget_seconds": 45,
+  "search_seconds": 0.6469057999784127,
+  "splits": {
+    "train": {
+      "rows": 1094,
+      "start": "2010-01-02",
+      "end": "2012-12-30"
+    },
+    "validation": {
+      "rows": 365,
+      "start": "2012-12-31",
+      "end": "2013-12-30"
+    },
+    "test": {
+      "rows": 365,
+      "start": "2013-12-31",
+      "end": "2014-12-30"
+    }
+  },
+  "validation_mae_mm3": {
+    "catboost": 0.0283994077400026,
+    "xgboost": 0.02951014665467673,
+    "lgbm": 0.040641580967927395
+  },
+  "selected_estimator": "catboost",
+  "selected_configuration": {
+    "early_stopping_rounds": 10,
+    "learning_rate": 0.09999999999999996,
+    "n_estimators": 128,
+    "has_time": true
+  },
+  "test_metrics": {
+    "flaml": {
+      "mae_mm3": 0.03093871717438626,
+      "rmse_mm3": 0.10023393633219409,
+      "bias_mm3": -0.006906101249524563
+    },
+    "persistence": {
+      "mae_mm3": 0.3326128554700099,
+      "rmse_mm3": 0.6005085559935017,
+      "bias_mm3": -0.00037542146153762585
+    }
+  }
+}

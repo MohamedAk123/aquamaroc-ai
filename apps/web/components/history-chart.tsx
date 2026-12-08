@@ -7,6 +7,7 @@ import {
   DataZoomComponent,
   GridComponent,
   LegendComponent,
+  MarkLineComponent,
   TooltipComponent,
 } from "echarts/components";
 import { SVGRenderer } from "echarts/renderers";
@@ -18,6 +19,7 @@ registerECharts([
   DataZoomComponent,
   GridComponent,
   LegendComponent,
+  MarkLineComponent,
   TooltipComponent,
   SVGRenderer,
 ]);
@@ -27,12 +29,14 @@ export default function HistoryChart({
   name,
   sources,
   compact = false,
+  highlightDate,
 }: {
   rows: Measurement[];
   metric: "storage_mm3" | "filling_rate_pct";
   name: string;
   sources: Source[];
   compact?: boolean;
+  highlightDate?: string;
 }) {
   const element = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -46,7 +50,8 @@ export default function HistoryChart({
     const unit = metric === "storage_mm3" ? "Mm³" : "%";
     chart.setOption({
       animation: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-      color: ["#007bff", "#0f766e", "#96550a", "#6d28d9"],
+      color: ["#076173", "#128875", "#96550a", "#6d28d9"],
+      textStyle: { fontFamily: "Inter, system-ui, sans-serif", fontSize: 12 },
       aria: {
         enabled: true,
         label: {
@@ -63,7 +68,7 @@ export default function HistoryChart({
         show: !compact,
         type: "scroll",
         top: 0,
-        textStyle: { color: "#475569", fontSize: 11 },
+        textStyle: { color: "#475569" },
       },
       tooltip: {
         trigger: "axis",
@@ -116,13 +121,20 @@ export default function HistoryChart({
         type: "line",
         showSymbol: true,
         symbolSize: 8,
+        markLine: highlightDate ? {
+          silent: true,
+          symbol: "none",
+          label: { formatter: "Relevé signalé" },
+          lineStyle: { color: "#96550a", width: 2 },
+          data: [{ xAxis: `${highlightDate}T00:00:00Z` }],
+        } : undefined,
         connectNulls: false,
         lineStyle: { width: 3 },
         smooth: 0.25,
         areaStyle: {
           color: new graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: "#168fff66" },
-            { offset: 1, color: "#168fff08" },
+            { offset: 0, color: "#2fc5c363" },
+            { offset: 1, color: "#2fc5c309" },
           ]),
         },
         data: [...data]
@@ -139,7 +151,7 @@ export default function HistoryChart({
       observer.disconnect();
       chart.dispose();
     };
-  }, [rows, metric, name, sources, compact]);
+  }, [rows, metric, name, sources, compact, highlightDate]);
   return (
     <div
       ref={element}

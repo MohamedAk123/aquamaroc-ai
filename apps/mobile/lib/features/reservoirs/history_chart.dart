@@ -10,11 +10,13 @@ class HistoryChart extends StatelessWidget {
   final List<Measurement> values;
   final Catalog catalog;
   final bool filling;
+  final DateTime? highlight;
   const HistoryChart({
     super.key,
     required this.values,
     required this.catalog,
     required this.filling,
+    this.highlight,
   });
   static const colors = [
     Color(0xff087fb4),
@@ -49,7 +51,9 @@ class HistoryChart extends StatelessWidget {
             child: SizedBox(
               height: 210,
               width: double.infinity,
-              child: CustomPaint(painter: _HistoryPainter(series, filling)),
+              child: CustomPaint(
+                painter: _HistoryPainter(series, filling, highlight),
+              ),
             ),
           ),
         ),
@@ -86,7 +90,8 @@ class HistoryChart extends StatelessWidget {
 class _HistoryPainter extends CustomPainter {
   final List<HistorySeries> series;
   final bool filling;
-  _HistoryPainter(this.series, this.filling);
+  final DateTime? highlight;
+  _HistoryPainter(this.series, this.filling, this.highlight);
   void label(Canvas canvas, String text, Offset at) {
     final painter = TextPainter(
       text: TextSpan(
@@ -139,6 +144,17 @@ class _HistoryPainter extends CustomPainter {
       day(DateTime.fromMillisecondsSinceEpoch(maxX.toInt())).substring(0, 5),
       Offset(plot.right - 34, plot.bottom + 8),
     );
+    final marked = points.where((point) => point.date == highlight).firstOrNull;
+    if (marked != null) {
+      final x = position(marked).dx;
+      canvas.drawLine(
+        Offset(x, plot.top),
+        Offset(x, plot.bottom),
+        Paint()
+          ..color = const Color(0xffa94300)
+          ..strokeWidth = 2,
+      );
+    }
     for (var i = 0; i < series.length; i++) {
       final color = HistoryChart.colors[i % HistoryChart.colors.length];
       for (final segment in series[i].segments) {
@@ -190,5 +206,7 @@ class _HistoryPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_HistoryPainter oldDelegate) =>
-      oldDelegate.series != series || oldDelegate.filling != filling;
+      oldDelegate.series != series ||
+      oldDelegate.filling != filling ||
+      oldDelegate.highlight != highlight;
 }

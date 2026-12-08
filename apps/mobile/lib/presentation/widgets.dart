@@ -27,10 +27,15 @@ class MetricTile extends StatelessWidget {
       children: [
         Icon(icon, color: water, size: 22),
         const SizedBox(height: 4),
-        Text(label, style: const TextStyle(fontSize: 12)),
+        Text(label, style: const TextStyle(fontSize: 13, height: 1.3)),
         Text(
           value,
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+          style: const TextStyle(
+            fontSize: 18,
+            height: 1.25,
+            fontWeight: FontWeight.w800,
+            fontFeatures: [FontFeature.tabularFigures()],
+          ),
         ),
       ],
     ),

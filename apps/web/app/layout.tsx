@@ -4,6 +4,8 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import "./theme.css";
 import "./reference.css";
 import "./geographic.css";
+import "./water-dashboard.css";
+import "./observatory-tools.css";
 
 export const metadata: Metadata = {
   title: "AquaMaroc AI — Observatoire hydrique",

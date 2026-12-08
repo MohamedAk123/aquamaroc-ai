@@ -100,6 +100,8 @@ export function parseDemoForecast(input: unknown) {
     selected: report.selected_on_synthetic_validation,
     h2oCandidate: report.h2o_candidate,
     runId: report.mlflow_run_id,
+    trainingRunId: typeof report.training_run_id === "string" && /^[0-9a-f]{32}$/.test(report.training_run_id)
+      ? report.training_run_id : report.mlflow_run_id,
     modelMae: number(object(metrics.test_selected)[metricKey]),
     persistenceMae: number(object(metrics.test_persistence)[metricKey]),
   };

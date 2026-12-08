@@ -1,0 +1,391 @@
+% Compilation avec pdfLaTeX (deux passes) ou Tectonic.
+% Logos facultatifs : déposer logo-gauche.png et logo-droit.png à côté du .tex.
+% Les fichiers PDF fonctionnent également : modifier les deux noms ci-dessous.
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\definecolor{Marine}{HTML}{102D43}
+\definecolor{Bleu}{HTML}{20475D}
+\definecolor{Turquoise}{HTML}{006B68}
+\definecolor{Menthe}{HTML}{81E3D0}
+\definecolor{Encre}{HTML}{213B4A}
+\definecolor{Ardoise}{HTML}{486374}
+\definecolor{Brume}{HTML}{E7F4F2}
+\definecolor{Papier}{HTML}{F8FBFC}
+\definecolor{Trait}{HTML}{CADDE2}
+
+\newcommand{\LogoGauche}{logo-gauche.png}
+\newcommand{\LogoDroit}{logo-droit.png}
+\newcommand{\Depot}{https://github.com/MohamedAk123/aquamaroc-ai}
+\newcommand{\FicheTensift}{https://www.data.gov.ma/data/dataset/situation-journaliere-des-barrages-dans-le-bassin-du-tensift}
+
+\title{AquaMaroc AI}
+\subtitle{Suivi des barrages et analyse des variations de réserve}
+\author{Ait kajate Mohamed \and Sahri Zaid \and Lamkhalkhal Hicham}
+\date{}
+
+\setbeamersize{text margin left=0.82cm,text margin right=0.82cm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{note page}[plain]
+\setbeameroption{hide notes}
+\setbeamercolor{normal text}{fg=Encre,bg=Papier}
+\setbeamercolor{frametitle}{fg=Marine,bg=Papier}
+\setbeamercolor{footline}{fg=Ardoise,bg=Papier}
+\setbeamercolor{structure}{fg=Turquoise}
+\setbeamercolor{note color}{fg=Marine,bg=Brume}
+\setbeamerfont{frametitle}{size=\LARGE,series=\bfseries}
+\setbeamertemplate{frametitle}{%
+  \vspace*{0.40cm}%
+  \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}%
+  \insertframetitle\par\vspace*{0.16cm}%
+}
+\setbeamertemplate{footline}{%
+  \leavevmode
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.38cm,dp=0.22cm,leftskip=0.82cm,rightskip=0.82cm]{footline}
+    \color{Trait}\rule{\dimexpr\paperwidth-1.64cm\relax}{0.45pt}\par
+    \vspace{1pt}\color{Ardoise}\scriptsize AquaMaroc AI\hfill\insertframenumber
+  \end{beamercolorbox}%
+}
+
+\newcommand{\Intro}[1]{\par\noindent{\large\color{Ardoise}#1}\par\medskip}
+\newcommand{\Rubrique}[1]{\par\noindent{\large\bfseries\color{Turquoise}#1}\par\smallskip}
+\newcommand{\LigneSource}[1]{\par\smallskip\noindent{\scriptsize\color{Ardoise}#1}\par}
+\newcommand{\Repere}[2]{%
+  {\fontsize{30}{32}\selectfont\bfseries\color{Turquoise}#1}\par
+  \smallskip #2\par
+}
+\newcommand{\Encadre}[1]{%
+  \par\medskip
+  \begin{beamercolorbox}[wd=\textwidth,sep=0.19cm]{note color}
+    \small #1
+  \end{beamercolorbox}%
+}
+\newcommand{\ZoneLogo}[2]{%
+  \IfFileExists{#1}{%
+    \includegraphics[width=3.05cm,height=0.75cm,keepaspectratio]{#1}%
+  }{%
+    \tikz[baseline=(logo.base)]\node[draw=Ardoise!60,dashed,rounded corners=2pt,
+      minimum width=3.05cm,minimum height=0.74cm,font=\scriptsize,
+      text=Ardoise] (logo) {#2};%
+  }%
+}
+
+\begin{document}
+
+\begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \begin{scope}[shift={(current page.south west)}]
+      \fill[Papier] (0,0) rectangle (16,9);
+      \fill[Marine] (0,0) rectangle (16,7.55);
+      \begin{scope}
+        \clip (9.9,0) rectangle (16,7.55);
+        \fill[Bleu] (11.4,-0.4) .. controls (10.6,2.1) and (11.7,4.8)
+          .. (16.4,6.55) -- (16.4,-0.4) -- cycle;
+        \draw[Menthe!55!Marine,line width=0.65pt] (10.4,-0.5)
+          .. controls (10.0,3.1) and (11.4,5.0) .. (16.4,6.9);
+        \draw[Menthe!45!Marine,line width=0.65pt] (11.3,-0.5)
+          .. controls (10.9,3.0) and (12.3,4.8) .. (16.4,6.3);
+        \draw[Menthe!35!Marine,line width=0.65pt] (12.2,-0.5)
+          .. controls (11.7,3.0) and (13.2,4.45) .. (16.4,5.6);
+      \end{scope}
+      \node[anchor=west,inner sep=0pt] at (0.82,8.28) {\ZoneLogo{\LogoGauche}{Emplacement logo 1}};
+      \node[anchor=east,inner sep=0pt] at (15.18,8.28) {\ZoneLogo{\LogoDroit}{Emplacement logo 2}};
+      \node[anchor=west,inner sep=0pt,text=Menthe,font=\bfseries\small] at (0.82,6.35)
+        {PRÉSENTATION DU PROJET};
+      \node[anchor=west,inner sep=0pt,text=white,font=\fontsize{35}{40}\selectfont\bfseries]
+        at (0.76,5.28) {AquaMaroc AI};
+      \node[anchor=north west,inner sep=0pt,text=white,text width=9.1cm,
+        align=left,font=\Large] at (0.82,4.45)
+        {Suivi des barrages et analyse\\des variations de réserve};
+      \draw[Menthe,line width=1.25pt] (0.82,2.97) -- (2.03,2.97);
+      \node[anchor=north west,inner sep=0pt,text=Menthe,font=\small]
+        at (0.82,2.60) {Présenté par};
+      \node[anchor=north west,inner sep=0pt,text=white,align=left,font=\normalsize\bfseries]
+        at (0.82,2.16) {Ait kajate Mohamed\\[2pt]Sahri Zaid\\[2pt]Lamkhalkhal Hicham};
+    \end{scope}
+  \end{tikzpicture}
+  \note{Ouvrir sur une question concrète. Comment retrouver une mesure de
+    barrage, en identifier la source et vérifier une variation inhabituelle ?}
+\end{frame}
+
+\begin{frame}[t]{Pourquoi AquaMaroc AI ?}
+  \Intro{Les relevés quotidiens permettent de suivre les barrages. Leur
+    exploitation demande de réunir les classeurs et de vérifier les mesures.}
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \Rubrique{Consulter et comparer}
+      Suivre les volumes de réserve en millions de mètres cubes (Mm\textsuperscript{3})
+      et les taux de remplissage en pourcentage. Comparer deux dates
+      pour un même barrage.
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \Rubrique{Vérifier et interpréter}
+      Retrouver la source d'une mesure et repérer les variations passées
+      qui méritent un examen.
+    \end{column}
+  \end{columns}
+  \Encadre{Le projet applique ce parcours aux relevés officiels du bassin du Tensift.}
+  \note{Distinguer le taux de remplissage, qui est un pourcentage, du volume
+    de réserve. Pour comparer deux taux, exprimer l'écart en points de pourcentage.}
+\end{frame}
+
+\begin{frame}[t]{Les relevés officiels du Tensift}
+  \Intro{L'Agence du bassin hydraulique de Tensift publie les relevés.
+    Le projet a audité les classeurs d'août, de septembre et d'octobre 2026.}
+  \bigskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.30\textwidth}
+      \Repere{5}{barrages}
+    \end{column}
+    \begin{column}{0.30\textwidth}
+      \Repere{92}{jours consécutifs}
+    \end{column}
+    \begin{column}{0.30\textwidth}
+      \Repere{460}{relevés quotidiens}
+    \end{column}
+  \end{columns}
+  \bigskip
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Période observée} & Du 1\textsuperscript{er} août au 31 octobre 2026 \\
+    \textbf{Données par relevé} & Réserve (Mm\textsuperscript{3}) et taux de remplissage (\%) \\
+    \textbf{Licence indiquée} & ODbL \\
+  \end{tabular}
+  \LigneSource{\href{\FicheTensift}{Fiche du jeu de données sur data.gov.ma}
+    et documentation des sources du projet.}
+  \note{La période correspond aux dates des mesures. L'audit de prévision
+    vérifie séparément quand les données étaient accessibles.}
+\end{frame}
+
+\begin{frame}[t]{Architecture et circulation des données}
+  \Intro{FastAPI fournit les mêmes données de lecture au tableau de bord
+    Web et à l'application mobile.}
+  \medskip
+  \centering
+  \begin{tikzpicture}[
+    node distance=0.30cm and 0.39cm,
+    etape/.style={draw=Trait,fill=white,rounded corners=2pt,align=center,
+      minimum width=2.39cm,minimum height=1.12cm,text=Marine},
+    flux/.style={-{Stealth[length=2.2mm]},draw=Turquoise,line width=0.8pt}
+  ]
+    \node[etape] (xlsx) {\textbf{Relevés XLSX}\\\scriptsize Classeur officiel};
+    \node[etape,right=of xlsx] (import) {\textbf{Import local}\\\scriptsize Validation};
+    \node[etape,right=of import] (db) {\textbf{PostgreSQL}\\\scriptsize PostGIS et Alembic};
+    \node[etape,right=of db] (api) {\textbf{FastAPI}\\\scriptsize API REST en lecture};
+    \node[etape,right=of api,yshift=0.73cm] (web) {\textbf{Next.js}\\\scriptsize Web avec ECharts};
+    \node[etape,right=of api,yshift=-0.73cm] (mobile) {\textbf{Flutter}\\\scriptsize Client mobile};
+    \draw[flux] (xlsx) -- (import);
+    \draw[flux] (import) -- (db);
+    \draw[flux] (db) -- (api);
+    \draw[flux] (api.east) -- ++(0.17,0) |- (web.west);
+    \draw[flux] (api.east) -- ++(0.17,0) |- (mobile.west);
+  \end{tikzpicture}
+  \par\bigskip
+  \raggedright
+  Docker Compose exécute les migrations de la base avant de démarrer l'API.
+  L'analyse rétrospective s'exécute séparément et l'API sert le résultat calculé.
+  \LigneSource{Documentation d'architecture et rapport sur les variations de réserve.}
+  \note{PostGIS fournit le support spatial. Le client mobile communique avec
+    l'API et gère son cache local.}
+\end{frame}
+
+\begin{frame}[t]{Chaque mesure garde sa provenance}
+  \Intro{La commande locale d'import rattache les relevés au classeur et à
+    l'onglet d'origine.}
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \Rubrique{Contrôles à l'import}
+      Le lecteur contrôle les dates, les unités et la cohérence entre
+      réserve, capacité et taux. L'archive conserve le fichier d'origine
+      et son empreinte SHA-256.
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \Rubrique{Réimports et conflits}
+      Réimporter un fichier identique réutilise le journal existant.
+      Lorsqu'une nouvelle édition contredit une mesure enregistrée,
+      l'import conserve la mesure et journalise le conflit.
+    \end{column}
+  \end{columns}
+  \Encadre{Le mode officiel charge les sources selon leur statut. Le mode
+    démonstration utilise un jeu synthétique distinct.}
+  \LigneSource{Contrat d'import XLSX et procédure d'import du Tensift.}
+  \note{Faire le lien entre l'empreinte du fichier, le journal et la mesure
+    affichée. La date d'import diffère de la date du relevé et de sa publication.}
+\end{frame}
+
+\begin{frame}[t]{Parcours de démonstration}
+  \Intro{Suivre un barrage depuis le tableau de bord jusqu'au détail d'un relevé.}
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.53\textwidth}
+      \Rubrique{Sur le Web}
+      \begin{enumerate}
+        \item Ouvrir le détail de Lalla Takerkoust depuis la liste des barrages.
+        \item Comparer deux dates dans l'historique.
+        \item Consulter la source, puis ouvrir le bulletin ou exporter les relevés en CSV.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \Rubrique{Sur mobile}
+      Ajouter le barrage aux favoris. En cas de perte de connexion,
+      Flutter indique l'état hors ligne et affiche les relevés déjà
+      synchronisés lorsqu'ils figurent dans le cache.
+    \end{column}
+  \end{columns}
+  \Encadre{La carte s'appuie sur les coordonnées sourcées du catalogue.
+    Le catalogue conserve leur provenance géographique.}
+  \note{Sélectionner un barrage dont l'historique couvre les deux dates.
+    Montrer la source avant d'ouvrir la vue des variations inhabituelles.}
+\end{frame}
+
+\begin{frame}[t]{Repérer les variations avec Isolation Forest}
+  \Intro{L'étude compare les variations de réserve d'octobre à celles
+    d'août et de septembre 2026.}
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.61\textwidth}
+      \Rubrique{Méthode}
+      \begin{itemize}
+        \item Calculer des écarts de réserve à 1 et 7 jours lorsque
+          les huit dates consécutives sont disponibles.
+        \item Ajuster Isolation Forest par barrage et par source sur
+          août et septembre, puis appliquer le seuil aux relevés d'octobre.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \Repere{24}{variations à examiner parmi 155 observations d'octobre analysées}
+    \end{column}
+  \end{columns}
+  \Encadre{Chaque signalement invite à vérifier le relevé et son contexte.
+    Le jeu de données ne contient pas de labels d'incidents.}
+  \LigneSource{Rapport du projet sur les variations inhabituelles des réserves.}
+  \note{Le seuil correspond au cinquième percentile empirique sur la période
+    de référence. Les 24 signalements décrivent un résultat de tri.}
+\end{frame}
+
+\begin{frame}[t]{L'audit conditionne les prévisions officielles}
+  \Intro{L'historique et la disponibilité documentée des données
+    déterminent l'éligibilité à chaque horizon.}
+  \medskip
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    \textbf{Indicateur de l'audit} & \textbf{J+7} & \textbf{J+30} \\
+    \midrule
+    Couples après purge temporelle en validation & 80 & 0 \\
+    Couples après purge temporelle en test final & 60 & 0 \\
+    Couples à publication vérifiée, tous blocs & 0 & 0 \\
+    Décision & Historique insuffisant & Historique insuffisant \\
+    \bottomrule
+  \end{tabular}
+  \Encadre{L'entraînement avancé des prévisions officielles reste
+    désactivé. CatBoost, XGBoost et LightGBM sont des candidats à tester
+    lorsque l'audit valide un horizon.}
+  \LigneSource{Audit d'éligibilité des données officielles et spécification v2.1.}
+  \note{La purge retire les couples qui chevauchent les frontières entre
+    blocs. Les effectifs après purge ne démontrent pas que la mesure était
+    disponible à la date d'émission.}
+\end{frame}
+
+\begin{frame}[t]{Un rejeu à J+7 illustre la persistance}
+  \Intro{Le 2 octobre 2026, la référence reprend le taux du 30 septembre.
+    Le rejeu le compare au taux observé le 9 octobre.}
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.65\textwidth}
+      \Rubrique{Écart absolu par barrage, en points}
+      \begin{tikzpicture}[x=0.48cm,y=0.47cm]
+        \draw[Trait] (0,0) -- (0,4.85);
+        \foreach \rang/\ecart/\valeur/\barrage in {
+          4/1.1631/{1,16}/{Abou El Abess Sebti},
+          3/0.8498/{0,85}/{Bge My abdrhmane},
+          2/7.9433/{7,94}/{Lalla Takerkoust},
+          1/1.2239/{1,22}/{Sd Mohamed Ben Slimane El Jazouli},
+          0/0.8818/{0,88}/{Yacoub El Mansour}} {
+          \node[anchor=east,text=Encre,font=\scriptsize] at (0,\rang+0.42) {\barrage};
+          \fill[Turquoise] (0,\rang+0.17) rectangle (\ecart,\rang+0.67);
+          \node[anchor=west,text=Marine,font=\scriptsize\bfseries] at (\ecart,\rang+0.42) {\valeur};
+        }
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.30\textwidth}
+      \Repere{2,41}{points d'écart absolu moyen sur cinq barrages}
+      \medskip
+      \small Le résultat porte sur une seule date d'émission.
+    \end{column}
+  \end{columns}
+  \LigneSource{Rapport du projet sur les prévisions mensuelles, section consacrée au rejeu à J+7.}
+  \note{La persistance réutilise le dernier taux connu selon le scénario
+    de publication retenu et ne nécessite aucun ajustement de modèle.}
+\end{frame}
+
+\begin{frame}[t]{Des expériences sur données synthétiques}
+  \Intro{Le carnet d'expériences présente des essais menés dans le
+    mode démonstration, avec des séries hydrologiques simulées.}
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \Rubrique{FLAML}
+      Compare des modèles pour estimer un apport journalier à partir
+      de variables telles que la pluie, la fonte et l'apport de la veille.
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \Rubrique{H2O AutoML}
+      Présente un scénario de prévision à J+7 et compare l'erreur du
+      candidat à celle de la dernière valeur connue.
+    \end{column}
+  \end{columns}
+  \Encadre{Les résultats décrivent leurs scénarios simulés et leurs cibles
+    respectives. L'audit officiel évalue séparément les données du Tensift.}
+  \LigneSource{Carnet des expériences IA du tableau de bord Web.}
+  \note{Les résultats des deux expériences ont des cibles différentes.
+    Indiquer explicitement le mode démonstration lors de l'ouverture du carnet.}
+\end{frame}
+
+\begin{frame}[t]{Suite du projet}
+  \Intro{Le suivi du Tensift s'appuie sur les relevés audités. La prévision
+    exige un historique plus long et daté.}
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \Rubrique{Étendre les archives}
+      Collecter davantage de relevés officiels et documenter quand chaque
+      version devient accessible. Vérifier la continuité des séries
+      et l'identité des barrages.
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \Rubrique{Évaluer par horizon}
+      Refaire l'audit pour J+7 et J+30. Pour un horizon éligible,
+      comparer les modèles candidats à la persistance en validation
+      chronologique, puis évaluer le modèle retenu sur un test final.
+    \end{column}
+  \end{columns}
+  \note{Conclure sur ce que le projet démontre aujourd'hui. On peut
+    consulter un relevé, retrouver sa source et examiner une variation.}
+\end{frame}
+
+\begin{frame}[t]{Sources et documentation}
+  \medskip
+  \Rubrique{Données officielles}
+  \href{\FicheTensift}{Situation journalière des barrages dans le bassin du Tensift}\\
+  {\small\color{Ardoise}Agence du bassin hydraulique de Tensift, portail data.gov.ma}
+  \bigskip
+
+  \Rubrique{Code et rapports du projet}
+  \begin{itemize}
+    \item \href{\Depot}{Dépôt GitHub AquaMaroc AI}
+    \item \href{\Depot/blob/main/docs/architecture.md}{Architecture} et
+      \href{\Depot/blob/main/docs/ingestion.md}{contrat d'import}
+    \item \href{\Depot/blob/main/machine-learning/reports/variations-ia.md}{Étude des variations inhabituelles}
+    \item \href{\Depot/blob/main/machine-learning/reports/data_readiness.md}{Audit d'éligibilité des données}
+      et \href{\Depot/blob/main/machine-learning/reports/previsions-mensuelles.md}{rejeu à J+7}
+  \end{itemize}
+\end{frame}
+
+\end{document}

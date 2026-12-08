@@ -10,6 +10,7 @@ from pipelines.ingestion.import_tensift import SOURCE_ID, seed_catalog
 from pipelines.ingestion.import_xlsx import import_file
 from pipelines.ingestion.tensift import CAPACITIES, TensiftMapping, parse_tensift
 from services.api.app.models import IngestionRun, Measurement
+from services.api.app.services import quality
 
 
 def test_matrix_import_preserves_source_bytes_and_published_rate(seeded, tmp_path):
@@ -46,6 +47,8 @@ def test_matrix_import_preserves_source_bytes_and_published_rate(seeded, tmp_pat
     with Session(seeded) as db:
         journal = db.scalar(select(IngestionRun).where(IngestionRun.source_id == SOURCE_ID))
         assert journal.provenance["resource_url"] == mapping.resource_url
+        entry = quality.imports(db, "official", limit=10, offset=0)["items"][0]
+        assert entry.id == journal.id and entry.resource_url == mapping.resource_url
         assert (tmp_path / "archive" / f"{report.sha256}.xlsx").read_bytes() == payload
         value = db.scalar(select(Measurement).where(Measurement.source_id == SOURCE_ID))
         assert value.data_kind == "OFFICIAL"

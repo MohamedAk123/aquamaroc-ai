@@ -78,11 +78,18 @@ class ApiClient {
     }
   }
 
-  Future<List<dynamic>> all(String path) async {
+  Future<List<dynamic>> all(
+    String path, [
+    Map<String, String> filters = const {},
+  ]) async {
     final items = <dynamic>[];
     var offset = 0;
     while (true) {
-      final page = await get(path, {'limit': '500', 'offset': '$offset'});
+      final page = await get(path, {
+        ...filters,
+        'limit': '500',
+        'offset': '$offset',
+      });
       checkMode(page);
       final batch = page['items'] as List<dynamic>;
       final total = page['total'] as int;
@@ -116,9 +123,13 @@ class ApiClient {
     return payload;
   }
 
-  Future<List<dynamic>> history(String id) async {
+  Future<List<dynamic>> history(
+    String id, [
+    Map<String, String> filters = const {},
+  ]) async {
     final values = await all(
       '/reservoirs/${Uri.encodeComponent(id)}/measurements',
+      filters,
     );
     final seen = <String>{};
     for (final raw in values) {

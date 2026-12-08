@@ -108,6 +108,7 @@ export const api = {
     all<ImportEntry>("/data/quality/imports", {}, signal),
   coverage: (signal?: AbortSignal) =>
     all<ObservationCoverage>("/data/quality/coverage", {}, signal),
+  reservoirs: (signal?: AbortSignal) => all<Reservoir>("/reservoirs", {}, signal),
   issues: (params: Record<string, string>, signal?: AbortSignal) =>
     all<QualityIssue>("/data/quality/issues", params, signal),
   overview: (filters: Filters, signal?: AbortSignal) =>

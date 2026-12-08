@@ -9,7 +9,13 @@ import '../../presentation/widgets.dart';
 class MapScreen extends StatefulWidget {
   final Catalog catalog;
   final ValueChanged<Snapshot> onOpen;
-  const MapScreen({super.key, required this.catalog, required this.onOpen});
+  final bool preview;
+  const MapScreen({
+    super.key,
+    required this.catalog,
+    required this.onOpen,
+    this.preview = false,
+  });
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -33,6 +39,26 @@ class _MapScreenState extends State<MapScreen> {
     final camera = controller.camera;
     controller.move(camera.center, camera.zoom + delta);
   }
+
+  CameraFit? fitReservoirs(List<Snapshot> reservoirs) {
+    if (reservoirs.isEmpty) return null;
+    return CameraFit.coordinates(
+      coordinates: [
+        for (final item in reservoirs)
+          LatLng(item.reservoir.latitude!, item.reservoir.longitude!),
+      ],
+      padding: const EdgeInsets.all(34),
+      maxZoom: 11,
+    );
+  }
+
+  Color markerColor(double? rate) => switch (rate) {
+    null => const Color(0xff475569),
+    < 20 => const Color(0xffbe123c),
+    < 50 => const Color(0xffa55c08),
+    < 80 => const Color(0xff1d61b4),
+    _ => const Color(0xff087655),
+  };
 
   Future<void> showAttribution() async {
     final opened = await launchUrl(
@@ -76,6 +102,7 @@ class _MapScreenState extends State<MapScreen> {
               item.reservoir.latitude!.abs() <= 85.0511,
         )
         .toList(growable: false);
+    final fit = fitReservoirs(located);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -89,14 +116,17 @@ class _MapScreenState extends State<MapScreen> {
                   label: 'Fond cartographique interactif',
                   child: FlutterMap(
                     mapController: controller,
-                    options: const MapOptions(
+                    options: MapOptions(
                       initialCenter: center,
                       initialZoom: initialZoom,
+                      initialCameraFit: fit,
                       minZoom: 4,
                       maxZoom: 17,
-                      backgroundColor: Color(0xffdfedf7),
+                      backgroundColor: const Color(0xffc7e6ec),
                       interactionOptions: InteractionOptions(
-                        flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                        flags: widget.preview
+                            ? InteractiveFlag.none
+                            : InteractiveFlag.all & ~InteractiveFlag.rotate,
                       ),
                     ),
                     children: [
@@ -123,7 +153,7 @@ class _MapScreenState extends State<MapScreen> {
                               height: 48,
                               child: IconButton(
                                 tooltip: item.reservoir.name,
-                                color: navy,
+                                color: markerColor(item.latest?.filling),
                                 icon: const Icon(Icons.location_pin, size: 32),
                                 onPressed: () => widget.onOpen(item),
                               ),
@@ -133,32 +163,39 @@ class _MapScreenState extends State<MapScreen> {
                     ],
                   ),
                 ),
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Card(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: 'Zoom avant',
-                          onPressed: () => zoom(1),
-                          icon: const Icon(Icons.add),
-                        ),
-                        IconButton(
-                          tooltip: 'Zoom arrière',
-                          onPressed: () => zoom(-1),
-                          icon: const Icon(Icons.remove),
-                        ),
-                        IconButton(
-                          tooltip: 'Recentrer la carte',
-                          onPressed: () => controller.move(center, initialZoom),
-                          icon: const Icon(Icons.center_focus_strong),
-                        ),
-                      ],
+                if (!widget.preview)
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: Card(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: 'Zoom avant',
+                            onPressed: () => zoom(1),
+                            icon: const Icon(Icons.add),
+                          ),
+                          IconButton(
+                            tooltip: 'Zoom arrière',
+                            onPressed: () => zoom(-1),
+                            icon: const Icon(Icons.remove),
+                          ),
+                          IconButton(
+                            tooltip: 'Recentrer la carte',
+                            onPressed: () {
+                              if (fit == null) {
+                                controller.move(center, initialZoom);
+                              } else {
+                                controller.fitCamera(fit);
+                              }
+                            },
+                            icon: const Icon(Icons.center_focus_strong),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
                 Positioned(
                   right: 8,
                   bottom: 4,
@@ -169,7 +206,7 @@ class _MapScreenState extends State<MapScreen> {
                     ),
                   ),
                 ),
-                if (tileError)
+                if (tileError && !widget.preview)
                   Positioned(
                     bottom: 56,
                     left: 8,
@@ -190,14 +227,14 @@ class _MapScreenState extends State<MapScreen> {
             ),
           ),
         ),
-        if (located.isEmpty)
+        if (located.isEmpty && !widget.preview)
           const Padding(
             padding: EdgeInsets.only(top: 8),
             child: Text(
               'Coordonnées vérifiées non disponibles pour les barrages suivis.',
             ),
           )
-        else
+        else if (!widget.preview)
           TextButton.icon(
             onPressed: () => showReservoirs(located),
             icon: const Icon(Icons.list),

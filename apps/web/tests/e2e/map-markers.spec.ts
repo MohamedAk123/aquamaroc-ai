@@ -28,7 +28,11 @@ test("seules les coordonnées sourcées deviennent des marqueurs", async ({
     json.reservoirs = [first, second];
     await route.fulfill({ response, json });
   });
+  const workerResponse = page.waitForResponse((response) =>
+    new URL(response.url()).pathname.includes("maplibre-gl-worker"),
+  );
   await page.goto("/carte");
+  expect((await workerResponse).ok()).toBe(true);
   await expect(page.getByText("1 sur 2 barrage(s) localisé(s)")).toBeVisible();
   const marker = page.locator(".dam-marker");
   await expect(marker).toHaveCount(1);

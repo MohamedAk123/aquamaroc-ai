@@ -1,7 +1,15 @@
 @import "tailwindcss";
+@font-face {
+  font-family: Inter;
+  src: url("/fonts/InterVariable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
 :root {
   color-scheme: light;
-  font-family: Arial, Helvetica, sans-serif;
+  --app-font: Inter, system-ui, sans-serif;
+  font-family: var(--app-font);
   color: #172033;
   background: #f5f7fa;
   --primary: #123a68;
@@ -14,7 +22,8 @@
 }
 body {
   margin: 0;
-  font-size: 14px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 button,
 input,
@@ -313,23 +322,23 @@ main#main-content {
 }
 h1 {
   color: #153655;
-  font-size: 29px;
-  letter-spacing: -0.85px;
-  line-height: 1.25;
-  font-weight: 700;
+  font-size: 1.875rem;
+  letter-spacing: -0.035em;
+  line-height: 1.16;
+  font-weight: 750;
   margin: 0;
 }
 .page-heading p:not(.eyebrow) {
   margin: 9px 0 0;
-  font-size: 12px;
+  font-size: 0.875rem;
   color: var(--muted);
   line-height: 1.6;
 }
 h2 {
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 680;
   color: #213a53;
-  line-height: 1.4;
+  line-height: 1.35;
   margin: 0;
 }
 h3 {

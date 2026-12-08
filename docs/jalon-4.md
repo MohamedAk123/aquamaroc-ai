@@ -6,11 +6,23 @@ celui du dernier relevé disponible dans la période choisie. Un panneau textuel
 donne accès aux relevés des barrages, y compris en l’absence de coordonnées.
 Le même fond MapLibre GL JS est utilisé sur le tableau de bord.
 
-Les marqueurs exigent une paire latitude/longitude valide et une référence
-géographique explicite. Les classeurs du Tensift ne fournissent pas cette
-paire. La [page des infrastructures de l’ABHT](https://abht.ma/bassin/infrastructures-hydrauliques/)
-confirme l’identité d’ouvrages, mais ne fournit pas de paire réutilisable pour
-ce catalogue. Les cinq ouvrages officiels restent non localisés dans l’API.
+Les cinq barrages du catalogue Tensift ont un repère WGS 84 et une source
+géographique consultable. Les relevés restent attribués à l’ABHT.
+
+| Nom dans les relevés | Repère cartographique et rapprochement |
+| --- | --- |
+| Yacoub El Mansour | [Localisation à Ouirgane](https://en.wikipedia.org/wiki/Yacoub_el_Mansour_Dam) et [objet OpenStreetMap](https://www.openstreetmap.org/relation/2815662) |
+| Lalla Takerkoust | [Barrage Cavagnac, aussi appelé Lalla Takerkoust](https://mapcarta.com/fr/17452876) |
+| Sd Mohamed Ben Slimane El Jazouli | [Ouvrage cartographié près de Targante](https://www.openstreetmap.org/way/100597520) et [situation sur l’Igouzoulen](https://saidi.ma/memoires/bougrine-gouahi.pdf#page=14) |
+| Abou El Abess Sebti | [Ouvrage de Taskourt](https://www.openstreetmap.org/way/197833109) et [changement de nom documenté par le LPEE](https://www.lpee.ma/sites/default/files/documents_publications/LPEE%20Mag%2067_0.pdf#page=20) |
+| Bge My abdrhmane | [Ouvrage de Zerrar](https://www.openstreetmap.org/relation/9846279) recoupé avec [l’inauguration de Moulay Abderrahmane sur l’oued Ksoub](https://www.fedenerg.ma/2020/01/29/essaouira-des-projets-hydrauliques-consacrant-la-vision-royale-dun-developpement-durable-et-integre/) |
+
+Les trois repères OpenStreetMap d’El Jazouli, Taskourt et Zerrar correspondent
+au centre de l’emprise de l’ouvrage. La commande locale
+`python -m pipelines.ingestion.import_tensift --catalog-only` en mode
+`APP_MODE=official` renseigne les coordonnées manquantes du catalogue.
+Elle journalise les divergences et conserve les coordonnées déjà présentes.
+
 Le fond de repérage est fourni par [OpenStreetMap](https://www.openstreetmap.org/copyright).
 Son chargement dépend du réseau et d’un navigateur compatible WebGL.
 

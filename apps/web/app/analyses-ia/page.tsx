@@ -1,17 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Shell } from "../../components/shell";
 import { LoadingState, ErrorState } from "../../components/status";
 import { api } from "../../lib/api";
 import { dateLabel, numberLabel } from "../../lib/format";
+import { VariationDetail } from "../../components/variation-detail";
+import type { VariationFinding } from "../../lib/types";
+
+function findingKey(finding: VariationFinding) {
+  return `${finding.reservoir_id}:${finding.source_id}:${finding.observation_date}`;
+}
 import { useRemote } from "../../lib/use-remote";
 
 export default function AnalysesIA() {
   const [attempt, setAttempt] = useState(0);
+  const [selection, setSelection] = useState("");
+  const detail = useRef<HTMLDivElement>(null);
   const state = useRemote(`variations:${attempt}`, api.variationReview);
   const result = state.data?.report;
+  const finding = result?.findings.find((row) => findingKey(row) === selection);
+  useEffect(() => {
+    if (finding) detail.current?.focus();
+  }, [finding]);
   return (
     <Shell mode={state.data?.mode}>
       <div className="page-heading">
@@ -28,9 +40,14 @@ export default function AnalysesIA() {
           datés disponibles ne permettent pas encore une validation
           chronologique des prévisions sur les barrages suivis.
         </p>
-        <Link href="/analyses-ia/prevision-demo" className="button button-outline">
-          Voir les prévisions de remplissage DEMO à J+7
-        </Link>
+        <div className="tool-actions">
+          <Link href="/analyses-ia/prevision-demo" className="button button-outline">
+            Prévision de remplissage DEMO à J+7
+          </Link>
+          <Link href="/analyses-ia/experiences" className="button button-outline">
+            Carnet des expériences IA
+          </Link>
+        </div>
       </section>
       {state.loading ? (
         <LoadingState />
@@ -64,7 +81,12 @@ export default function AnalysesIA() {
               vérification des relevés et du contexte hydrologique.
             </p>
           </section>
-          <section className="panel quality-journal">
+          {finding && (
+            <div id="fiche-variation" ref={detail} tabIndex={-1} role="region" aria-label="Fiche du relevé signalé">
+              <VariationDetail key={findingKey(finding)} finding={finding} />
+            </div>
+          )}
+          <section className="panel quality-journal" id="releves-a-verifier" tabIndex={-1}>
             <h2>Relevés à vérifier</h2>
             {result.findings.length === 0 ? (
               <p>Aucun relevé au-delà du seuil de tri.</p>
@@ -83,11 +105,12 @@ export default function AnalysesIA() {
                       <th>Réserve (Mm³)</th>
                       <th>Écart sur 1 j (Mm³)</th>
                       <th>Écart sur 7 j (Mm³)</th>
+                      <th>Fiche</th>
                     </tr>
                   </thead>
                   <tbody>
                     {result.findings.map((row) => (
-                      <tr key={`${row.reservoir_id}:${row.observation_date}`}>
+                      <tr key={findingKey(row)}>
                         <th scope="row">
                           <Link href={`/barrages/${row.reservoir_id}`}>
                             {row.reservoir_name}
@@ -97,6 +120,16 @@ export default function AnalysesIA() {
                         <td>{numberLabel(row.storage_mm3, 3)}</td>
                         <td>{numberLabel(row.delta_1d_mm3, 3)}</td>
                         <td>{numberLabel(row.delta_7d_mm3, 3)}</td>
+                        <td>
+                          <button
+                            type="button"
+                            className="button button-outline"
+                            aria-expanded={findingKey(row) === selection}
+                            aria-controls={findingKey(row) === selection ? "fiche-variation" : undefined}
+                            aria-label={`Examiner le relevé de ${row.reservoir_name} du ${dateLabel(row.observation_date)}`}
+                            onClick={() => setSelection(selection === findingKey(row) ? "" : findingKey(row))}
+                          >Voir la fiche</button>
+                        </td>
                       </tr>
                     ))}
                   </tbody>

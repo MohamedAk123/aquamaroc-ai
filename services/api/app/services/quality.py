@@ -8,6 +8,19 @@ from services.api.app.repositories.catalog import allowed_kinds, page
 from services.api.app.schemas.dashboard import CoverageRead, ImportRead, IssueRead
 
 
+def official_resource_url(run: IngestionRun, source: DataSource) -> str | None:
+    url = run.provenance.get("resource_url")
+    if (
+        not run.is_demo
+        and run.provenance.get("data_kind") == "OFFICIAL"
+        and source.verification_status == "VERIFIED"
+        and isinstance(url, str)
+        and url.startswith(("https://", "http://"))
+    ):
+        return url
+    return None
+
+
 def imports(db: Session, mode: str, limit: int, offset: int) -> dict:
     query = (
         select(IngestionRun)
@@ -30,6 +43,7 @@ def imports(db: Session, mode: str, limit: int, offset: int) -> dict:
             source_id=run.source_id,
             source_title=sources[run.source_id].title,
             source_checked_at=sources[run.source_id].checked_at,
+            resource_url=official_resource_url(run, sources[run.source_id]),
             status=run.status,
             started_at=run.started_at,
             completed_at=run.completed_at,

@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import logging
 from dataclasses import asdict
 from datetime import date
 from decimal import Decimal
@@ -20,6 +21,7 @@ from pipelines.ingestion.tensift import (
     parse_tensift,
     reservoir_id,
 )
+from pipelines.ingestion.tensift_geography import TENSIFT_LOCATIONS
 from services.api.app.core.config import get_settings
 from services.api.app.db.base import utc_now
 from services.api.app.db.session import get_engine
@@ -31,6 +33,7 @@ DATASET = (
 )
 PRODUCER = "Agence du bassin hydraulique de Tensift"
 SOURCE_ID = uuid5(BASIN_ID, DATASET)
+logger = logging.getLogger(__name__)
 EDITIONS = (
     (
         8,
@@ -109,37 +112,60 @@ def seed_catalog(engine: Engine) -> None:
             raise ValueError("Référentiel source incompatible")
         for name, capacity in CAPACITIES.items():
             identifier = reservoir_id(name)
-            existing = db.get(Reservoir, identifier)
-            if existing is None:
-                db.add(
-                    Reservoir(
-                        id=identifier,
-                        basin_id=BASIN_ID,
-                        name=name,
-                        normalized_name=name.casefold(),
-                        capacity_mm3=Decimal(capacity),
-                        capacity_source=DATASET,
-                    )
+            reservoir = db.get(Reservoir, identifier, with_for_update=True)
+            if reservoir is None:
+                reservoir = Reservoir(
+                    id=identifier,
+                    basin_id=BASIN_ID,
+                    name=name,
+                    normalized_name=name.casefold(),
+                    capacity_mm3=Decimal(capacity),
+                    capacity_source=DATASET,
                 )
+                db.add(reservoir)
             elif (
-                existing.basin_id,
-                existing.name,
-                existing.capacity_mm3,
-                existing.capacity_source,
+                reservoir.basin_id,
+                reservoir.name,
+                reservoir.capacity_mm3,
+                reservoir.capacity_source,
             ) != (BASIN_ID, name, Decimal(capacity), DATASET):
                 raise ValueError(f"Référentiel existant incompatible : {name}")
+
+            location = TENSIFT_LOCATIONS.get(name)
+            if location is None:
+                continue
+            latitude, longitude, source_url = location
+            proposed = (Decimal(latitude), Decimal(longitude), source_url)
+            current = (reservoir.latitude, reservoir.longitude, reservoir.coordinates_source)
+            if current == (None, None, None):
+                reservoir.latitude, reservoir.longitude, reservoir.coordinates_source = proposed
+            elif current != proposed:
+                logger.warning(
+                    "Conflit de coordonnées pour %s : valeurs conservées %s, proposées %s",
+                    name,
+                    current,
+                    proposed,
+                )
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--directory", type=Path, default=Path("data/raw/tensift"))
+    parser.add_argument(
+        "--catalog-only",
+        action="store_true",
+        help="Actualiser le catalogue sans importer de relevés",
+    )
     args = parser.parse_args()
     settings = get_settings()
     if settings.app_mode != "official":
         parser.error("APP_MODE=official est requis")
-    editions = validate_editions(args.directory)
+    editions = [] if args.catalog_only else validate_editions(args.directory)
     engine = get_engine()
     seed_catalog(engine)
+    if args.catalog_only:
+        print("Catalogue officiel du Tensift actualisé.")
+        return 0
     reports = [
         import_file(engine, file, SOURCE_ID, mapping, "official", settings.raw_archive_dir)
         for file, mapping in editions

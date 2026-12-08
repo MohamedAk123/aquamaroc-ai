@@ -41,6 +41,19 @@ export function coordinates(row: Snapshot): [number, number] | null {
     : null;
 }
 
+export function MapLegend({ compact = false }: { compact?: boolean }) {
+  return (
+    <ul className={`map-legend${compact ? " map-legend-compact" : ""}`} aria-label="Légende du remplissage">
+      {[...bands, { label: "Indisponible", color: "#475569" }].map((band) => (
+        <li key={band.label}>
+          <span style={{ backgroundColor: band.color }} aria-hidden="true" />
+          {band.label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function MapCanvas({
   rows,
   onPick,
@@ -60,6 +73,9 @@ export function MapCanvas({
     void import("maplibre-gl")
       .then((lib) => {
         if (disposed || !container.current) return;
+        lib.setWorkerUrl(
+          new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString(),
+        );
         moduleRef.current = lib;
         map = new lib.Map({
           container: container.current,
@@ -76,7 +92,15 @@ export function MapCanvas({
                 tileSize: 256,
               },
             },
-            layers: [{ id: "fond", type: "raster", source: "osm" }],
+            layers: [
+              { id: "eau", type: "background", paint: { "background-color": "#c7e6ec" } },
+              {
+                id: "fond",
+                type: "raster",
+                source: "osm",
+                paint: { "raster-saturation": -0.35, "raster-opacity": 0.83 },
+              },
+            ],
           },
         });
         mapRef.current = map;
@@ -118,7 +142,9 @@ export function MapCanvas({
       const marker = document.createElement(onPick ? "button" : "a");
       marker.className = "dam-marker";
       marker.setAttribute("aria-label", label);
-      marker.title = label;
+      marker.title = row.latest?.filling_rate_pct == null
+        ? label
+        : `${label} · ${numberLabel(row.latest.filling_rate_pct, 1)} %`;
       marker.style.backgroundColor = bands[bandOf(row)]?.color ?? "#475569";
       if (onPick) {
         marker.setAttribute("type", "button");
@@ -184,14 +210,7 @@ export function ReservoirMap({ rows }: { rows: Snapshot[] }) {
           <option value="-1">Taux indisponible</option>
         </select>
       </label>
-      <ul className="map-legend" aria-label="Légende du remplissage">
-        {[...bands, { label: "Indisponible", color: "#475569" }].map((b) => (
-          <li key={b.label}>
-            <span style={{ backgroundColor: b.color }} aria-hidden="true" />
-            {b.label}
-          </li>
-        ))}
-      </ul>
+      <MapLegend />
       <div className="geographic-grid">
         <div className="geographic-map">
           <MapCanvas rows={selectedRows} onPick={setId} />
@@ -234,9 +253,14 @@ export function ReservoirMap({ rows }: { rows: Snapshot[] }) {
                 <Provenance kind={selected.latest.data_kind} />
               )}
               <p>
-                {coordinates(selected)
-                  ? `Source géographique : ${selected.reservoir.coordinates_source}`
-                  : "Coordonnées non disponibles."}
+                {coordinates(selected) ? (
+                  <>
+                    Source géographique ·{" "}
+                    {selected.reservoir.coordinates_source?.startsWith("https://") ? (
+                      <a href={selected.reservoir.coordinates_source} target="_blank" rel="noreferrer">Ouvrir la source</a>
+                    ) : selected.reservoir.coordinates_source}
+                  </>
+                ) : "Coordonnées non disponibles."}
               </p>
               <Link href={`/barrages/${selected.reservoir.id}`}>
                 Voir l’historique du barrage

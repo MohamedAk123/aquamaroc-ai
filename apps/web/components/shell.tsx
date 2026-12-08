@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -10,6 +11,7 @@ import {
   FileText,
   LayoutDashboard,
   MapPin,
+  Megaphone,
   Menu,
   Search,
   Settings,
@@ -30,6 +32,7 @@ const links = [
   { href: "/analyses-ia", label: "Analyses IA", icon: Sparkles },
   { href: "/qualite", label: "Qualité des données", icon: ShieldCheck },
   { href: "/rapports", label: "Rapports", icon: FileText },
+  { href: "/exercice-alerte", label: "Exercice d’annonce", icon: Megaphone },
   { href: "/sources", label: "API & données", icon: Code2 },
   { href: "/parametres", label: "Paramètres", icon: Settings },
 ];
@@ -90,7 +93,17 @@ export function Shell({
             />
           </svg>
           <span>
-            AquaMaroc AI
+            <span className="brand-name">
+              AquaMaroc AI
+              <Image
+                className="morocco-flag"
+                src="/images/morocco-flag.png"
+                alt=""
+                width={30}
+                height={20}
+                unoptimized
+              />
+            </span>
             <small>
               Observatoire des ressources
               <br />
@@ -104,7 +117,7 @@ export function Shell({
               {href === "/parametres" && <div className="settings-divider" />}
               <Link
                 href={href}
-                className={`nav-link ${(href === pathname && !href.includes("#")) || (href === "/barrages" && pathname.startsWith("/barrages/")) ? "active" : ""}`}
+                className={`nav-link ${href === pathname || (href !== "/" && pathname.startsWith(`${href}/`)) ? "active" : ""}`}
                 aria-label={
                   href === "/sources"
                     ? "API & données — Sources et méthode"
@@ -214,16 +227,14 @@ export function Shell({
             >
               <CircleHelp size={24} />
             </Link>
-            <span className="morocco-flag" role="img" aria-label="Maroc">
-              <svg viewBox="0 0 30 24" aria-hidden="true">
-                <path
-                  d="m15 5 4 12-10-7h12l-10 7Z"
-                  fill="none"
-                  stroke="#007a43"
-                  strokeWidth="1.4"
-                />
-              </svg>
-            </span>
+            <Image
+              className="morocco-flag topbar-flag"
+              src="/images/morocco-flag.png"
+              alt="Drapeau du Maroc"
+              width={30}
+              height={20}
+              unoptimized
+            />
           </div>
         </header>
         {mode === "demo" && (

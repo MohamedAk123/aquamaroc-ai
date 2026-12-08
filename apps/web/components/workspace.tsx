@@ -216,6 +216,12 @@ export function Workspace({
               : titles[view][0]}
           </h1>
           <p>{titles[view][1]}</p>
+          {view === "analyses" && (
+            <Link className="tool-entry" href="/analyses/chronologie">Rejouer un épisode hydrologique <ArrowUpRight size={14} /></Link>
+          )}
+          {view === "reports" && (
+            <Link className="tool-entry" href="/rapports/bulletin">Préparer un bulletin mensuel <ArrowUpRight size={14} /></Link>
+          )}
         </div>
         <Button variant="outline" onClick={retry} disabled={loading}>
           <RefreshCw size={15} />

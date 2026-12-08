@@ -206,18 +206,17 @@
 .notification-popover a {
   text-decoration: underline;
 }
+.reference-shell .brand-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
 .morocco-flag {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 28px;
-  background: #d50024;
+  flex: none;
   border-radius: 3px;
 }
-.morocco-flag svg {
-  width: 29px;
-  height: 23px;
-}
+.topbar-actions .topbar-flag { display: none; }
 .reference-shell .demo-banner {
   padding: 6px 24px;
   min-height: 29px;
@@ -964,8 +963,8 @@
   .topbar-actions {
     gap: 3px;
   }
-  .topbar-actions .morocco-flag {
-    display: none;
+  .topbar-actions .topbar-flag {
+    display: block;
   }
   .reference-shell .topbar .icon-button {
     padding: 5px;

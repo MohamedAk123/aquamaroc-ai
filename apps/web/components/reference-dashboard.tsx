@@ -8,8 +8,12 @@ import {
   Check,
   CheckCircle2,
   ChevronRight,
+  Database,
   Droplet,
   Expand,
+  Info,
+  Map,
+  RefreshCw,
   ShieldCheck,
   SlidersHorizontal,
   TrendingUp,
@@ -18,7 +22,7 @@ import { Shell } from "./shell";
 import { Filters } from "./filters";
 import { ErrorState, LoadingState, EmptyState, Provenance } from "./status";
 import { HistoryPanel } from "./history-panel";
-import { MapCanvas, coordinates } from "./reservoir-map";
+import { MapCanvas, MapLegend, coordinates } from "./reservoir-map";
 import { Button } from "./ui/button";
 import { dateLabel, numberLabel, reasons } from "../lib/format";
 import type {
@@ -101,6 +105,8 @@ export function ReferenceDashboard(props: ReferenceDashboardProps) {
   )?.reservoir;
   const loading = boot.loading || overview.loading;
   const error = boot.error || overview.error;
+  const filling = data?.weighted_filling_rate_pct;
+  const located = rows.filter((row) => coordinates(row)).length;
   const accepted =
     quality && quality.rows_read > 0
       ? (Math.max(0, quality.rows_read - quality.rejected_rows) /
@@ -140,10 +146,22 @@ export function ReferenceDashboard(props: ReferenceDashboardProps) {
     >
       <div className="reference-dashboard">
         <div className="dashboard-heading">
-          <div>
-            <h1>Tableau de bord</h1>
-            <p>Vue d’ensemble des ressources hydriques suivies au Maroc</p>
+          <div className="dashboard-intro">
+            <h1>Intelligence hydrique du Maroc</h1>
+            <p>Suivi des ressources en eau et analyse des relevés des barrages</p>
           </div>
+          <div className="dashboard-meta">
+            <Link className="dashboard-mode" href="/sources">
+              <Info size={17} aria-hidden="true" />
+              {mode === "official" ? "Relevés officiels archivés" : mode === "demo" ? "Données de démonstration" : "Sources des données"}
+            </Link>
+            <span>Dernier import · {dateLabel(imported)}</span>
+            <button type="button" className="icon-button dashboard-refresh" onClick={retry} aria-label="Actualiser les données">
+              <RefreshCw size={18} />
+            </button>
+          </div>
+        </div>
+        <div className="dashboard-toolbar">
           <div className="dashboard-period">
             <label htmlFor="dashboard-period">Période</label>
             <div>
@@ -203,57 +221,47 @@ export function ReferenceDashboard(props: ReferenceDashboardProps) {
           data && (
             <>
               <div className="dashboard-kpis">
+                <section className="dashboard-water-hero">
+                  <div
+                    className="dashboard-water-ring"
+                    style={{ "--ring-value": `${Math.min(100, Math.max(0, Number(filling ?? 0)))}%` } as React.CSSProperties}
+                  >
+                    <strong>{filling == null ? "—" : `${numberLabel(filling, 1)} %`}</strong>
+                  </div>
+                  <div className="dashboard-water-copy">
+                    <h2>État des ressources hydriques</h2>
+                    <p>{mode === "official" ? "Bassin du Tensift" : "Barrages de la sélection"} · {dateLabel(data.latest_observation_date)}</p>
+                  </div>
+                </section>
                 <Kpi
-                  icon={<DamIcon size={38} />}
-                  title="Barrages surveillés"
-                  value={String(data.reservoir_count)}
-                  note={
-                    boot.data?.basins.items.find(
-                      (basin) => basin.id === filters.basin_id,
-                    )?.name ?? "dans la sélection courante"
-                  }
+                  icon={<Droplet size={28} />}
+                  title="Taux de remplissage"
+                  value={numberLabel(filling, 1)}
+                  unit={filling != null ? "%" : undefined}
+                  note={data.filling_status === "available" ? "Pondéré par capacité" : (reasons[data.filling_status] ?? "Taux non calculable")}
                 />
                 <Kpi
-                  icon={<Droplet size={37} />}
-                  title="Réserves totales"
+                  icon={<Database size={28} />}
+                  title="Réserves"
                   value={numberLabel(data.storage_mm3, 1)}
                   unit={data.storage_mm3 !== null ? "Mm³" : undefined}
                   note={
                     data.storage_status === "available"
-                      ? `${data.comparable_count} barrages · relevés comparables`
+                      ? `${data.comparable_count} relevés comparables`
                       : reasons[data.storage_status]
                   }
                 />
                 <Kpi
-                  icon={
-                    <span
-                      className="kpi-donut"
-                      style={
-                        {
-                          "--ring-value": `${Number(data.weighted_filling_rate_pct ?? 0)}%`,
-                        } as React.CSSProperties
-                      }
-                    />
-                  }
-                  title="Taux de remplissage pondéré"
-                  value={numberLabel(data.weighted_filling_rate_pct, 1)}
-                  unit={
-                    data.weighted_filling_rate_pct !== null ? "%" : undefined
-                  }
-                  note={
-                    data.filling_status === "available"
-                      ? "pondéré par capacités sourcées"
-                      : data.filling_status === "unverified_capacities"
-                        ? "Capacités à vérifier"
-                        : (reasons[data.filling_status] ??
-                          "Taux non calculable")
-                  }
+                  icon={<DamIcon size={29} />}
+                  title="Barrages suivis"
+                  value={String(data.reservoir_count)}
+                  note={`${located} localisés sur la carte`}
                 />
                 <Kpi
-                  icon={<CalendarDays size={36} />}
-                  title="Dernière mise à jour"
-                  value={dateLabel(imported)}
-                  note={`Dernier relevé : ${dateLabel(data.latest_observation_date)}`}
+                  icon={<ShieldCheck size={28} />}
+                  title="Signalements"
+                  value={quality ? String(quality.unresolved_issues) : "—"}
+                  note="Contrôles d’import · mode actif"
                 />
               </div>
               <div className="dashboard-main-grid">
@@ -547,10 +555,10 @@ function MapPreview({ rows }: { rows: Snapshot[] }) {
       className={`panel reference-map ${expanded ? "map-expanded" : ""}`}
     >
       <div className="reference-panel-title">
-        <DamIcon />
+        <Map size={25} />
         <div>
-          <h2>Carte des barrages</h2>
-          <p>Localisation et état de remplissage</p>
+          <h2>Cartographie des ressources en eau</h2>
+          <p>{located} sur {rows.length} barrages localisés</p>
         </div>
         <button
           className="map-expand icon-button"
@@ -563,6 +571,7 @@ function MapPreview({ rows }: { rows: Snapshot[] }) {
       </div>
       <div className="map-preview-frame">
         <MapCanvas rows={rows} />
+        {located > 0 && <MapLegend compact />}
         {!located && (
           <div className="map-data-notice">
             <span className="map-notice-dot" />

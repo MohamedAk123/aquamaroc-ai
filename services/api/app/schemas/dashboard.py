@@ -47,6 +47,7 @@ class ImportRead(BaseModel):
     source_id: UUID
     source_title: str
     source_checked_at: datetime | None
+    resource_url: str | None = None
     status: str
     started_at: datetime
     completed_at: datetime | None
