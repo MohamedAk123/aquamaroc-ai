@@ -8,7 +8,7 @@
 \usepackage{lmodern}
 \usepackage{booktabs}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,babel,positioning}
 
 \definecolor{Marine}{HTML}{102D43}
 \definecolor{Bleu}{HTML}{20475D}
@@ -169,16 +169,17 @@
   \medskip
   \centering
   \begin{tikzpicture}[
-    node distance=0.30cm and 0.39cm,
+    node distance=0.30cm and 0.37cm,
     etape/.style={draw=Trait,fill=white,rounded corners=2pt,align=center,
-      minimum width=2.39cm,minimum height=1.12cm,text=Marine},
+      text width=2.13cm,inner xsep=3pt,minimum height=1.12cm,
+      font=\small,text=Marine},
     flux/.style={-{Stealth[length=2.2mm]},draw=Turquoise,line width=0.8pt}
   ]
     \node[etape] (xlsx) {\textbf{Relevés XLSX}\\\scriptsize Classeur officiel};
     \node[etape,right=of xlsx] (import) {\textbf{Import local}\\\scriptsize Validation};
     \node[etape,right=of import] (db) {\textbf{PostgreSQL}\\\scriptsize PostGIS et Alembic};
     \node[etape,right=of db] (api) {\textbf{FastAPI}\\\scriptsize API REST en lecture};
-    \node[etape,right=of api,yshift=0.73cm] (web) {\textbf{Next.js}\\\scriptsize Web avec ECharts};
+    \node[etape,right=of api,yshift=0.73cm] (web) {\textbf{Next.js}\\\scriptsize Web et ECharts};
     \node[etape,right=of api,yshift=-0.73cm] (mobile) {\textbf{Flutter}\\\scriptsize Client mobile};
     \draw[flux] (xlsx) -- (import);
     \draw[flux] (import) -- (db);
@@ -246,17 +247,15 @@
 \end{frame}
 
 \begin{frame}[t]{Repérer les variations avec Isolation Forest}
-  \Intro{L'étude compare les variations de réserve d'octobre à celles
-    d'août et de septembre 2026.}
-  \medskip
+  \Intro{L'étude compare octobre 2026 aux relevés d'août et de septembre.}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.61\textwidth}
       \Rubrique{Méthode}
       \begin{itemize}
-        \item Calculer des écarts de réserve à 1 et 7 jours lorsque
-          les huit dates consécutives sont disponibles.
-        \item Ajuster Isolation Forest par barrage et par source sur
-          août et septembre, puis appliquer le seuil aux relevés d'octobre.
+        \item Calculer les écarts à 1 et 7 jours sur huit dates
+          consécutives.
+        \item Ajuster le modèle par barrage et par source sur août
+          et septembre. Appliquer le seuil en octobre.
       \end{itemize}
     \end{column}
     \begin{column}{0.33\textwidth}
@@ -278,9 +277,9 @@
     \toprule
     \textbf{Indicateur de l'audit} & \textbf{J+7} & \textbf{J+30} \\
     \midrule
-    Couples après purge temporelle en validation & 80 & 0 \\
-    Couples après purge temporelle en test final & 60 & 0 \\
-    Couples à publication vérifiée, tous blocs & 0 & 0 \\
+    Couples en validation après purge & 80 & 0 \\
+    Couples en test final après purge & 60 & 0 \\
+    Couples à publication vérifiée & 0 & 0 \\
     Décision & Historique insuffisant & Historique insuffisant \\
     \bottomrule
   \end{tabular}
@@ -300,7 +299,7 @@
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.65\textwidth}
       \Rubrique{Écart absolu par barrage, en points}
-      \begin{tikzpicture}[x=0.48cm,y=0.47cm]
+      \begin{tikzpicture}[x=0.43cm,y=0.47cm]
         \draw[Trait] (0,0) -- (0,4.85);
         \foreach \rang/\ecart/\valeur/\barrage in {
           4/1.1631/{1,16}/{Abou El Abess Sebti},
