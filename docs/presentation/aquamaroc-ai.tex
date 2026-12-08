@@ -1,17 +1,17 @@
 % Compilation avec pdfLaTeX (deux passes) ou Tectonic.
+% Le fichier barrage-yacoub-el-mansour.jpg doit rester à côté du .tex.
 % Logos facultatifs : déposer logo-gauche.png et logo-droit.png à côté du .tex.
 % Les fichiers PDF fonctionnent également : modifier les deux noms ci-dessous.
 \documentclass[aspectratio=169,11pt]{beamer}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[french]{babel}
-\usepackage{lmodern}
+\usepackage{tgheros}
 \usepackage{booktabs}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,babel,positioning}
 
 \definecolor{Marine}{HTML}{102D43}
-\definecolor{Bleu}{HTML}{20475D}
 \definecolor{Turquoise}{HTML}{006B68}
 \definecolor{Menthe}{HTML}{81E3D0}
 \definecolor{Encre}{HTML}{213B4A}
@@ -22,11 +22,14 @@
 
 \newcommand{\LogoGauche}{logo-gauche.png}
 \newcommand{\LogoDroit}{logo-droit.png}
+\newcommand{\PhotoBarrage}{barrage-yacoub-el-mansour.jpg}
+\newcommand{\CreditPhoto}{https://commons.wikimedia.org/wiki/File:Close_Yacoub_El_Mansour_Dam_Oct25_A7CR_08461.jpg}
+\newcommand{\LicencePhoto}{https://creativecommons.org/licenses/by-sa/4.0/}
 \newcommand{\Depot}{https://github.com/MohamedAk123/aquamaroc-ai}
 \newcommand{\FicheTensift}{https://www.data.gov.ma/data/dataset/situation-journaliere-des-barrages-dans-le-bassin-du-tensift}
 
 \title{AquaMaroc AI}
-\subtitle{Suivi des barrages et analyse des variations de réserve}
+\subtitle{Suivi des barrages du Tensift et analyse des variations de réserve}
 \author{Ait kajate Mohamed \and Sahri Zaid \and Lamkhalkhal Hicham}
 \date{}
 
@@ -67,13 +70,19 @@
   \end{beamercolorbox}%
 }
 \newcommand{\ZoneLogo}[2]{%
-  \IfFileExists{#1}{%
-    \includegraphics[width=3.05cm,height=0.75cm,keepaspectratio]{#1}%
-  }{%
-    \tikz[baseline=(logo.base)]\node[draw=Ardoise!60,dashed,rounded corners=2pt,
-      minimum width=3.05cm,minimum height=0.74cm,font=\scriptsize,
-      text=Ardoise] (logo) {#2};%
-  }%
+  \tikz\draw node[fill=white,rounded corners=2pt,minimum width=3.10cm,
+    minimum height=0.82cm,font=\scriptsize,text=Ardoise,inner sep=2pt]
+    {\IfFileExists{#1}{\includegraphics[width=2.86cm,height=0.66cm,keepaspectratio]{#1}}{#2}};%
+}
+\newcommand{\EntreePlan}[4]{%
+  \noindent\makebox[1.24cm][l]{\color{Turquoise}\Large\bfseries #1}%
+  \begin{minipage}[c]{\dimexpr\textwidth-1.24cm\relax}
+    \hyperlink{#2}{\large\bfseries\color{Marine}#3}\par\smallskip
+    {\small\color{Ardoise}#4}
+  \end{minipage}\par
+}
+\newcommand{\SeparateurPlan}{%
+  \par\smallskip\noindent{\color{Trait}\rule{\textwidth}{0.45pt}}\par\smallskip
 }
 
 \begin{document}
@@ -81,57 +90,70 @@
 \begin{frame}[plain,noframenumbering]
   \begin{tikzpicture}[remember picture,overlay]
     \begin{scope}[shift={(current page.south west)}]
-      \fill[Papier] (0,0) rectangle (16,9);
-      \fill[Marine] (0,0) rectangle (16,7.55);
-      \begin{scope}
-        \clip (9.9,0) rectangle (16,7.55);
-        \fill[Bleu] (11.4,-0.4) .. controls (10.6,2.1) and (11.7,4.8)
-          .. (16.4,6.55) -- (16.4,-0.4) -- cycle;
-        \draw[Menthe!55!Marine,line width=0.65pt] (10.4,-0.5)
-          .. controls (10.0,3.1) and (11.4,5.0) .. (16.4,6.9);
-        \draw[Menthe!45!Marine,line width=0.65pt] (11.3,-0.5)
-          .. controls (10.9,3.0) and (12.3,4.8) .. (16.4,6.3);
-        \draw[Menthe!35!Marine,line width=0.65pt] (12.2,-0.5)
-          .. controls (11.7,3.0) and (13.2,4.45) .. (16.4,5.6);
-      \end{scope}
+      \clip (0,0) rectangle (16,9);
+      \node[inner sep=0pt] at (8,4.5)
+        {\includegraphics[width=\paperwidth]{\PhotoBarrage}};
+      \fill[Marine,opacity=0.14] (0,0) rectangle (16,9);
+      \shade[left color=Marine,middle color=Marine!92!white,right color=white,
+        blend mode=multiply] (0,0) rectangle (14.4,9);
       \node[anchor=west,inner sep=0pt] at (0.82,8.28) {\ZoneLogo{\LogoGauche}{Emplacement logo 1}};
       \node[anchor=east,inner sep=0pt] at (15.18,8.28) {\ZoneLogo{\LogoDroit}{Emplacement logo 2}};
-      \node[anchor=west,inner sep=0pt,text=Menthe,font=\bfseries\small] at (0.82,6.35)
-        {PRÉSENTATION DU PROJET};
-      \node[anchor=west,inner sep=0pt,text=white,font=\fontsize{35}{40}\selectfont\bfseries]
-        at (0.76,5.28) {AquaMaroc AI};
-      \node[anchor=north west,inner sep=0pt,text=white,text width=9.1cm,
+      \node[anchor=west,inner sep=0pt,text=Menthe,font=\bfseries\small] at (0.82,6.40)
+        {SOUTENANCE DE PROJET};
+      \node[anchor=west,inner sep=0pt,text=white,font=\fontsize{36}{41}\selectfont\bfseries]
+        at (0.78,5.35) {AquaMaroc AI};
+      \node[anchor=north west,inner sep=0pt,text=white,text width=8.40cm,
         align=left,font=\Large] at (0.82,4.45)
-        {Suivi des barrages et analyse\\des variations de réserve};
-      \draw[Menthe,line width=1.25pt] (0.82,2.97) -- (2.03,2.97);
+        {Suivi des barrages du Tensift\\et analyse des variations de réserve};
+      \draw[Menthe,line width=1.35pt] (0.82,2.97) -- (2.20,2.97);
       \node[anchor=north west,inner sep=0pt,text=Menthe,font=\small]
         at (0.82,2.60) {Présenté par};
       \node[anchor=north west,inner sep=0pt,text=white,align=left,font=\normalsize\bfseries]
-        at (0.82,2.16) {Ait kajate Mohamed\\[2pt]Sahri Zaid\\[2pt]Lamkhalkhal Hicham};
+        at (0.82,2.16) {Ait kajate Mohamed\\[3pt]Sahri Zaid\\[3pt]Lamkhalkhal Hicham};
+      \node[anchor=south east,inner xsep=6pt,inner ysep=4pt,rounded corners=2pt,
+        fill=Marine,fill opacity=0.86,text opacity=1,text=white,font=\scriptsize]
+        at (15.18,0.54) {\href{\CreditPhoto}{Barrage Yacoub El Mansour, Ouirgane}};
     \end{scope}
   \end{tikzpicture}
   \note{Ouvrir sur une question concrète. Comment retrouver une mesure de
     barrage, en identifier la source et vérifier une variation inhabituelle ?}
 \end{frame}
 
-\begin{frame}[t]{Pourquoi AquaMaroc AI ?}
-  \Intro{Les relevés quotidiens permettent de suivre les barrages. Leur
-    exploitation demande de réunir les classeurs et de vérifier les mesures.}
+\begin{frame}[t]{Plan de la soutenance}
+  \vspace{0.25cm}
+  \EntreePlan{01}{contexte}{Contexte et données du Tensift}
+    {Pourquoi centraliser les relevés et que couvre le jeu de données officiel ?}
+  \SeparateurPlan
+  \EntreePlan{02}{architecture}{Architecture et démonstration}
+    {Du classeur source à la consultation d'un relevé sur le Web et sur mobile.}
+  \SeparateurPlan
+  \EntreePlan{03}{analyse}{Analyse IA et évaluation}
+    {Variations inhabituelles, rejeu à J+7 et conditions de la prévision.}
+  \SeparateurPlan
+  \EntreePlan{04}{perspectives}{Perspectives et conclusion}
+    {Ce que la plateforme apporte déjà et les données nécessaires pour aller plus loin.}
+  \note{Annoncer la démonstration d'un relevé, puis la façon dont le projet
+    distingue une variation à examiner d'une prévision à évaluer.}
+\end{frame}
+
+\begin{frame}[t,label=contexte]{Des relevés officiels à un suivi vérifiable}
+  \Intro{AquaMaroc AI réunit les relevés du Tensift dans une interface unique.
+    Chaque mesure affichée reste reliée à son classeur d'origine.}
   \medskip
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.47\textwidth}
       \Rubrique{Consulter et comparer}
-      Suivre les volumes de réserve en millions de mètres cubes (Mm\textsuperscript{3})
-      et les taux de remplissage en pourcentage. Comparer deux dates
-      pour un même barrage.
+      Consulter la réserve en millions de mètres cubes (Mm\textsuperscript{3})
+      et le taux de remplissage. Comparer deux dates pour un même barrage,
+      sur le Web ou sur mobile.
     \end{column}
     \begin{column}{0.47\textwidth}
       \Rubrique{Vérifier et interpréter}
-      Retrouver la source d'une mesure et repérer les variations passées
-      qui méritent un examen.
+      Remonter d'une valeur affichée à son classeur et à son onglet.
+      Repérer les variations passées qui méritent un examen
+      avant d'en rechercher les causes.
     \end{column}
   \end{columns}
-  \Encadre{Le projet applique ce parcours aux relevés officiels du bassin du Tensift.}
   \note{Distinguer le taux de remplissage, qui est un pourcentage, du volume
     de réserve. Pour comparer deux taux, exprimer l'écart en points de pourcentage.}
 \end{frame}
@@ -163,7 +185,7 @@
     vérifie séparément quand les données étaient accessibles.}
 \end{frame}
 
-\begin{frame}[t]{Architecture et circulation des données}
+\begin{frame}[t,label=architecture]{Architecture et circulation des données}
   \Intro{FastAPI fournit les mêmes données de lecture au tableau de bord
     Web et à l'application mobile.}
   \medskip
@@ -221,16 +243,16 @@
     affichée. La date d'import diffère de la date du relevé et de sa publication.}
 \end{frame}
 
-\begin{frame}[t]{Parcours de démonstration}
-  \Intro{Suivre un barrage depuis le tableau de bord jusqu'au détail d'un relevé.}
+\begin{frame}[t]{Démonstration sur Lalla Takerkoust}
+  \Intro{Suivre un relevé depuis le tableau de bord jusqu'à son classeur d'origine.}
   \medskip
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.53\textwidth}
       \Rubrique{Sur le Web}
       \begin{enumerate}
-        \item Ouvrir le détail de Lalla Takerkoust depuis la liste des barrages.
-        \item Comparer deux dates dans l'historique.
-        \item Consulter la source, puis ouvrir le bulletin ou exporter les relevés en CSV.
+        \item Ouvrir Lalla Takerkoust depuis la liste ou la carte.
+        \item Comparer le 30 septembre et le 9 octobre 2026.
+        \item Retrouver le classeur source ou exporter l'historique en CSV.
       \end{enumerate}
     \end{column}
     \begin{column}{0.41\textwidth}
@@ -240,13 +262,14 @@
       synchronisés lorsqu'ils figurent dans le cache.
     \end{column}
   \end{columns}
-  \Encadre{La carte s'appuie sur les coordonnées sourcées du catalogue.
-    Le catalogue conserve leur provenance géographique.}
-  \note{Sélectionner un barrage dont l'historique couvre les deux dates.
-    Montrer la source avant d'ouvrir la vue des variations inhabituelles.}
+  \Encadre{\textbf{Exemple vérifiable.} Le 9 octobre, le relevé de
+    Lalla Takerkoust indique un taux de remplissage de \textbf{66,00\,\%}.
+    La mesure provient du classeur officiel d'octobre.}
+  \note{Montrer l'accès à la mesure du 9 octobre et au classeur d'origine.
+    Reprendre cette date sur la diapositive du rejeu à J+7.}
 \end{frame}
 
-\begin{frame}[t]{Repérer les variations avec Isolation Forest}
+\begin{frame}[t,label=analyse]{Repérer les variations avec Isolation Forest}
   \Intro{L'étude compare octobre 2026 aux relevés d'août et de septembre.}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.61\textwidth}
@@ -347,7 +370,7 @@
     Indiquer explicitement le mode démonstration lors de l'ouverture du carnet.}
 \end{frame}
 
-\begin{frame}[t]{Suite du projet}
+\begin{frame}[t,label=perspectives]{Suite du projet}
   \Intro{Le suivi du Tensift s'appuie sur les relevés audités. La prévision
     exige un historique plus long et daté.}
   \medskip
@@ -385,6 +408,42 @@
     \item \href{\Depot/blob/main/machine-learning/reports/data_readiness.md}{Audit d'éligibilité des données}
       et \href{\Depot/blob/main/machine-learning/reports/previsions-mensuelles.md}{rejeu à J+7}
   \end{itemize}
+  \LigneSource{Photo de couverture par \href{\CreditPhoto}{Timothy A. Gonsalves},
+    Wikimedia Commons, \href{\LicencePhoto}{CC BY-SA 4.0}.
+    Recadrage et voile de contraste.}
 \end{frame}
+
+{
+\setbeamercolor{normal text}{fg=white,bg=Marine}
+\setbeamercolor{background canvas}{bg=Marine}
+\begin{frame}[plain,noframenumbering]
+  \vspace{0.22cm}
+  {\small\bfseries\color{Menthe}CONCLUSION}\par
+  \vspace{0.32cm}
+  {\fontsize{26}{30}\selectfont\bfseries\color{white}%
+    Un suivi du Tensift fondé\\
+    sur des relevés vérifiables\par}
+  \vspace{0.43cm}
+  {\color{Menthe}\rule{1.42cm}{1.35pt}}\par
+  \vspace{0.39cm}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      {\large\bfseries\color{Menthe} Ce que le projet livre}\par\smallskip
+      {\color{white} La plateforme relie les 460 relevés officiels
+        de cinq barrages à leur source. Elle permet de comparer les
+        dates et d'examiner les écarts signalés par l'analyse.}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      {\large\bfseries\color{Menthe} Prochaine étape}\par\smallskip
+      {\color{white} Étendre les archives et dater la disponibilité des
+        relevés. Évaluer les prévisions face à la dernière valeur connue
+        sur des périodes indépendantes.}
+    \end{column}
+  \end{columns}
+  \note{Conclure par l'exemple montré. Une personne peut passer d'un
+    taux affiché au relevé d'origine et disposer des éléments nécessaires
+    pour examiner l'évolution.}
+\end{frame}
+}
 
 \end{document}
