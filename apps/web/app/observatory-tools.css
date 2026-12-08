@@ -62,6 +62,80 @@
   font-size: 1.1rem;
   margin-top: 0.25rem;
 }
+.experiment-chart {
+  margin: 1rem 0;
+  padding: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 0.65rem;
+}
+.experiment-chart figcaption {
+  color: var(--primary);
+  font-weight: 700;
+}
+.experiment-chart ul {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.experiment-chart-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.3rem 0.5rem;
+}
+.experiment-chart-row strong {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.experiment-chart-track {
+  grid-column: 1 / -1;
+  height: 0.65rem;
+  overflow: hidden;
+  border-radius: 0.2rem;
+  background: #e5edf5;
+}
+.experiment-chart-track span {
+  display: block;
+  height: 100%;
+  background: #087585;
+}
+.experiment-chart-row + .experiment-chart-row .experiment-chart-track span {
+  background: #667b93;
+}
+.experiment-chart-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.flood-status {
+  border-inline-start: 0.25rem solid #64748b;
+}
+.flood-status h2 span {
+  display: inline-block;
+  margin-inline-start: 0.35rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 0.35rem;
+  background: #e8eef5;
+  color: #34465c;
+  font-size: 0.85rem;
+  vertical-align: middle;
+}
+.flood-selector {
+  grid-template-columns: minmax(0, 25rem);
+  margin-block: 1rem;
+}
+.flood-grid .experiment-chart-track span {
+  background: #087585;
+}
+.flood-discharge table {
+  min-width: 0;
+}
+.flood-discharge td {
+  font-variant-numeric: tabular-nums;
+}
 .tool-fingerprint {
   margin-block: 0.65rem;
   overflow-wrap: anywhere;

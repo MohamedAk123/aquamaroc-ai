@@ -15,7 +15,10 @@ export default async function PrevisionDemo() {
           <p>Simulation hydrologique sur des barrages fictifs.</p>
         </div>
       </div>
-      <Link href="/analyses-ia#previsions">Retour aux analyses IA</Link>
+      <div className="tool-actions">
+        <Link href="/analyses-ia/risque-inondation" className="button button-outline">Voir les débits en aval des barrages réels</Link>
+        <Link href="/analyses-ia#previsions">Retour aux analyses IA</Link>
+      </div>
       {report ? (
         <>
           <section className="panel quality-journal">

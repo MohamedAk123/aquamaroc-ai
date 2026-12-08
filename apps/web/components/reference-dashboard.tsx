@@ -22,7 +22,8 @@ import { Shell } from "./shell";
 import { Filters } from "./filters";
 import { ErrorState, LoadingState, EmptyState, Provenance } from "./status";
 import { HistoryPanel } from "./history-panel";
-import { MapCanvas, MapLegend, coordinates } from "./reservoir-map";
+import { MapCanvas, MapLegend } from "./reservoir-map";
+import { coordinates } from "../lib/reservoir-coordinates";
 import { Button } from "./ui/button";
 import { dateLabel, numberLabel, reasons } from "../lib/format";
 import type {

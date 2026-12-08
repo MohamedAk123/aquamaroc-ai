@@ -138,8 +138,9 @@ Le binaire se recharge avec la même version H2O.
 La sortie `.cache/hydrology-demo/forecast_demo.json` est datée et
 étiquetée `experimental_synthetic_training`. Le tableau de bord local
 la lit en lecture seule via **Analyses IA → Voir les prévisions de
-remplissage DEMO à J+7**. Avec Next.js lancé hors Docker, définir `DEMO_FORECAST_PATH` sur le
-chemin absolu du rapport pour afficher le résultat. Aucun de ces scores
+remplissage DEMO à J+7**. Lorsque Next.js est lancé depuis `apps/web`, il lit
+par défaut le rapport local indiqué ci-dessus. `DEMO_FORECAST_PATH` permet de
+désigner un autre emplacement. Aucun de ces scores
 n’établit la qualité d’une prévision sur un barrage officiel. Les
 horizons officiels conservent leur garde d’éligibilité.
 

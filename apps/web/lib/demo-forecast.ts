@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 
 function object(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object"
@@ -107,7 +108,9 @@ export function parseDemoForecast(input: unknown) {
   };
 }
 
-export async function readDemoForecast(path = process.env.DEMO_FORECAST_PATH) {
+export async function readDemoForecast(
+  path = process.env.DEMO_FORECAST_PATH ?? resolve("../../.cache/hydrology-demo/forecast_demo.json"),
+) {
   if (!path) return null;
   try {
     return parseDemoForecast(JSON.parse(await readFile(path, "utf8")));

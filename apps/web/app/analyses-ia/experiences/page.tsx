@@ -9,6 +9,11 @@ export const dynamic = "force-dynamic";
 
 const estimators: Record<string, string> = { catboost: "CatBoost", xgboost: "XGBoost", lgbm: "LightGBM" };
 const validation = Object.entries(flaml.validation_mae_mm3).sort(([, left], [, right]) => left - right);
+const flamlTestErrors = [
+  { label: estimators[flaml.selected_estimator], value: flaml.test_metrics.flaml.mae_mm3 },
+  { label: "Référence · apport de la veille", value: flaml.test_metrics.persistence.mae_mm3 },
+];
+const chartMax = Math.ceil(Math.max(...flamlTestErrors.map(({ value }) => value)) * 10) / 10 || 1;
 
 export default async function Experiences() {
   const h2o = await readDemoForecast();
@@ -30,10 +35,26 @@ export default async function Experiences() {
           <p><strong>Données </strong>{flaml.data_source}. Pluie, fonte et apport de la veille.</p>
           <p>{numberLabel(flaml.splits.train.rows, 0)} jours simulés pour l’entraînement, {flaml.splits.validation.rows} pour la validation et {flaml.splits.test.rows} pour le test chronologique.</p>
           <p><strong>Modèle retenu </strong>{estimators[flaml.selected_estimator]} après {flaml.max_trials} essais de validation.</p>
-          <dl className="tool-metrics">
-            <div><dt>Erreur moyenne sur le test</dt><dd>{numberLabel(flaml.test_metrics.flaml.mae_mm3, 3)} Mm³</dd></div>
-            <div><dt>Référence · apport de la veille</dt><dd>{numberLabel(flaml.test_metrics.persistence.mae_mm3, 3)} Mm³</dd></div>
-          </dl>
+          <figure className="experiment-chart" aria-labelledby="flaml-test-caption">
+            <figcaption id="flaml-test-caption">
+              Erreur absolue moyenne sur le test synthétique (Mm³)
+            </figcaption>
+            <ul>
+              {flamlTestErrors.map(({ label, value }) => (
+                <li className="experiment-chart-row" key={label}>
+                  <span>{label}</span>
+                  <strong>{numberLabel(value, 3)} Mm³</strong>
+                  <div className="experiment-chart-track" aria-hidden="true">
+                    <span style={{ width: (100 * value) / chartMax + "%" }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="experiment-chart-scale" aria-hidden="true">
+              <span>0</span>
+              <span>{numberLabel(chartMax, 1)} Mm³</span>
+            </div>
+          </figure>
           <div className="journal-table" role="region" aria-label="Résultats de validation FLAML" tabIndex={0}>
             <table>
               <thead><tr><th scope="col">Candidat</th><th scope="col">Erreur absolue moyenne en validation (Mm³)</th></tr></thead>

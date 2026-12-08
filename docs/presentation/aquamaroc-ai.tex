@@ -2,23 +2,22 @@
 % Le fichier barrage-yacoub-el-mansour.jpg doit rester à côté du .tex.
 % Logos facultatifs : déposer logo-gauche.png et logo-droit.png à côté du .tex.
 % Les fichiers PDF fonctionnent également : modifier les deux noms ci-dessous.
-\documentclass[aspectratio=169,11pt]{beamer}
+\documentclass[aspectratio=169,11pt,xcolor=table]{beamer}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[french]{babel}
 \usepackage{tgheros}
-\usepackage{booktabs}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,babel,positioning}
 
-\definecolor{Marine}{HTML}{102D43}
-\definecolor{Turquoise}{HTML}{006B68}
-\definecolor{Menthe}{HTML}{81E3D0}
-\definecolor{Encre}{HTML}{213B4A}
-\definecolor{Ardoise}{HTML}{486374}
-\definecolor{Brume}{HTML}{E7F4F2}
-\definecolor{Papier}{HTML}{F8FBFC}
-\definecolor{Trait}{HTML}{CADDE2}
+\definecolor{Marine}{HTML}{0D2838}
+\definecolor{Turquoise}{HTML}{006662}
+\definecolor{Menthe}{HTML}{82E6D0}
+\definecolor{Encre}{HTML}{193643}
+\definecolor{Ardoise}{HTML}{496571}
+\definecolor{Brume}{HTML}{E6F3EF}
+\definecolor{Papier}{HTML}{F7FAF9}
+\definecolor{Trait}{HTML}{C5DBD7}
 
 \newcommand{\LogoGauche}{logo-gauche.png}
 \newcommand{\LogoDroit}{logo-droit.png}
@@ -27,6 +26,10 @@
 \newcommand{\LicencePhoto}{https://creativecommons.org/licenses/by-sa/4.0/}
 \newcommand{\Depot}{https://github.com/MohamedAk123/aquamaroc-ai}
 \newcommand{\FicheTensift}{https://www.data.gov.ma/data/dataset/situation-journaliere-des-barrages-dans-le-bassin-du-tensift}
+\newcommand{\AxeContexte}{Contexte et données du Tensift}
+\newcommand{\AxeArchitecture}{Architecture et démonstration}
+\newcommand{\AxeAnalyse}{Analyse IA et évaluation}
+\newcommand{\AxePerspectives}{Perspectives et conclusion}
 
 \title{AquaMaroc AI}
 \subtitle{Suivi des barrages du Tensift et analyse des variations de réserve}
@@ -41,33 +44,59 @@
 \setbeamercolor{frametitle}{fg=Marine,bg=Papier}
 \setbeamercolor{footline}{fg=Ardoise,bg=Papier}
 \setbeamercolor{structure}{fg=Turquoise}
-\setbeamercolor{note color}{fg=Marine,bg=Brume}
+\setbeamercolor{encadre}{fg=Marine,bg=Brume}
+\setbeamercolor{indicateur}{fg=white,bg=Marine}
 \setbeamerfont{frametitle}{size=\LARGE,series=\bfseries}
 \setbeamertemplate{frametitle}{%
-  \vspace*{0.40cm}%
+  \vspace*{0.46cm}%
   \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}%
-  \insertframetitle\par\vspace*{0.16cm}%
+  \noindent
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[Marine] (current page.north west) rectangle
+      ([yshift=-1.2mm]current page.north east);
+    \fill[Turquoise] (current page.north west) rectangle
+      ([xshift=35mm,yshift=-1.2mm]current page.north west);
+  \end{tikzpicture}%
+  \insertframetitle\par\vspace*{0.18cm}%
 }
 \setbeamertemplate{footline}{%
   \leavevmode
   \begin{beamercolorbox}[wd=\paperwidth,ht=0.38cm,dp=0.22cm,leftskip=0.82cm,rightskip=0.82cm]{footline}
-    \color{Trait}\rule{\dimexpr\paperwidth-1.64cm\relax}{0.45pt}\par
-    \vspace{1pt}\color{Ardoise}\scriptsize AquaMaroc AI\hfill\insertframenumber
+    \noindent{\color{Trait}\rule{\dimexpr\paperwidth-1.64cm\relax}{0.5pt}}\par
+    \vspace{1.3pt}\scriptsize\noindent
+    \hbox to \dimexpr\paperwidth-1.64cm\relax{%
+      \rlap{\bfseries\color{Marine}AquaMaroc AI}%
+      \hfil\insertsectionhead\hfil
+      \llap{\bfseries\color{Turquoise}\insertframenumber}%
+    }%
   \end{beamercolorbox}%
 }
 
-\newcommand{\Intro}[1]{\par\noindent{\large\color{Ardoise}#1}\par\medskip}
-\newcommand{\Rubrique}[1]{\par\noindent{\large\bfseries\color{Turquoise}#1}\par\smallskip}
+\newcommand{\Intro}[1]{\par\noindent{\large\color{Ardoise}#1}\par\vspace{4pt}}
+\newcommand{\Rubrique}[1]{%
+  \par\noindent{\large\bfseries\color{Marine}#1}\par
+  \nobreak\vskip2.5pt
+  \nointerlineskip\hbox{%
+    {\color{Turquoise}\rule{0.62cm}{1.2pt}}%
+    {\color{Trait}\rule{\dimexpr\linewidth-0.62cm\relax}{0.45pt}}%
+  }%
+  \nobreak\vskip3.5pt
+}
 \newcommand{\LigneSource}[1]{\par\smallskip\noindent{\scriptsize\color{Ardoise}#1}\par}
 \newcommand{\Repere}[2]{%
-  {\fontsize{30}{32}\selectfont\bfseries\color{Turquoise}#1}\par
-  \smallskip #2\par
+  \begin{beamercolorbox}[wd=\linewidth,sep=0.24cm]{indicateur}
+    {\fontsize{32}{34}\selectfont\bfseries\color{Menthe}#1}\par
+    \smallskip #2\par
+  \end{beamercolorbox}%
 }
 \newcommand{\Encadre}[1]{%
-  \par\medskip
-  \begin{beamercolorbox}[wd=\textwidth,sep=0.19cm]{note color}
-    \small #1
-  \end{beamercolorbox}%
+  \par\smallskip
+  \noindent\hbox{%
+    {\color{Turquoise}\vrule width 1.6pt}%
+    \begin{beamercolorbox}[wd=\dimexpr\linewidth-1.6pt\relax,sep=0.18cm]{encadre}
+      \small #1
+    \end{beamercolorbox}%
+  }\par
 }
 \newcommand{\ZoneLogo}[2]{%
   \tikz\draw node[fill=white,rounded corners=2pt,minimum width=3.10cm,
@@ -75,68 +104,78 @@
     {\IfFileExists{#1}{\includegraphics[width=2.86cm,height=0.66cm,keepaspectratio]{#1}}{#2}};%
 }
 \newcommand{\EntreePlan}[4]{%
-  \noindent\makebox[1.24cm][l]{\color{Turquoise}\Large\bfseries #1}%
-  \begin{minipage}[c]{\dimexpr\textwidth-1.24cm\relax}
-    \hyperlink{#2}{\large\bfseries\color{Marine}#3}\par\smallskip
-    {\small\color{Ardoise}#4}
+  \noindent\makebox[1.35cm][l]{%
+    \tikz[baseline=(numero.base)]\node[circle,fill=Marine,text=Menthe,
+      minimum size=0.82cm,inner sep=0pt,font=\small\bfseries] (numero) {#1};%
+  }%
+  \begin{minipage}[c]{\dimexpr\textwidth-1.35cm\relax}
+    \hyperlink{#2}{\large\bfseries\color{Marine}#3}\par\vspace{0.5mm}
+    {\small\color{Ardoise}#4}\par
   \end{minipage}\par
 }
 \newcommand{\SeparateurPlan}{%
-  \par\smallskip\noindent{\color{Trait}\rule{\textwidth}{0.45pt}}\par\smallskip
+  \par\vspace{1.2mm}\noindent\hspace{1.35cm}%
+  {\color{Trait}\rule{\dimexpr\textwidth-1.35cm\relax}{0.5pt}}\par\vspace{1.2mm}
 }
 
 \begin{document}
 
+\begingroup
+\definecolor{MarineCouverture}{HTML}{102D43}
+\definecolor{MentheCouverture}{HTML}{81E3D0}
+\definecolor{ArdoiseCouverture}{HTML}{486374}
 \begin{frame}[plain,noframenumbering]
   \begin{tikzpicture}[remember picture,overlay]
     \begin{scope}[shift={(current page.south west)}]
       \clip (0,0) rectangle (16,9);
       \node[inner sep=0pt] at (8,4.5)
         {\includegraphics[width=\paperwidth]{\PhotoBarrage}};
-      \fill[Marine,opacity=0.14] (0,0) rectangle (16,9);
-      \shade[left color=Marine,middle color=Marine!92!white,right color=white,
+      \fill[MarineCouverture,opacity=0.14] (0,0) rectangle (16,9);
+      \shade[left color=MarineCouverture,middle color=MarineCouverture!92!white,right color=white,
         blend mode=multiply] (0,0) rectangle (14.4,9);
       \node[anchor=west,inner sep=0pt] at (0.82,8.28) {\ZoneLogo{\LogoGauche}{Emplacement logo 1}};
       \node[anchor=east,inner sep=0pt] at (15.18,8.28) {\ZoneLogo{\LogoDroit}{Emplacement logo 2}};
-      \node[anchor=west,inner sep=0pt,text=Menthe,font=\bfseries\small] at (0.82,6.40)
+      \node[anchor=west,inner sep=0pt,text=MentheCouverture,font=\bfseries\small] at (0.82,6.40)
         {SOUTENANCE DE PROJET};
       \node[anchor=west,inner sep=0pt,text=white,font=\fontsize{36}{41}\selectfont\bfseries]
         at (0.78,5.35) {AquaMaroc AI};
       \node[anchor=north west,inner sep=0pt,text=white,text width=8.40cm,
         align=left,font=\Large] at (0.82,4.45)
         {Suivi des barrages du Tensift\\et analyse des variations de réserve};
-      \draw[Menthe,line width=1.35pt] (0.82,2.97) -- (2.20,2.97);
-      \node[anchor=north west,inner sep=0pt,text=Menthe,font=\small]
+      \draw[MentheCouverture,line width=1.35pt] (0.82,2.97) -- (2.20,2.97);
+      \node[anchor=north west,inner sep=0pt,text=MentheCouverture,font=\small]
         at (0.82,2.60) {Présenté par};
       \node[anchor=north west,inner sep=0pt,text=white,align=left,font=\normalsize\bfseries]
         at (0.82,2.16) {Ait kajate Mohamed\\[3pt]Sahri Zaid\\[3pt]Lamkhalkhal Hicham};
       \node[anchor=south east,inner xsep=6pt,inner ysep=4pt,rounded corners=2pt,
-        fill=Marine,fill opacity=0.86,text opacity=1,text=white,font=\scriptsize]
-        at (15.18,0.54) {\href{\CreditPhoto}{Barrage Yacoub El Mansour, Ouirgane}};
+        fill=MarineCouverture,fill opacity=0.86,text opacity=1,text=white,font=\scriptsize]
+        at (15.18,0.54) {\href{\CreditPhoto}{Barrage à Ouirgane}};
     \end{scope}
   \end{tikzpicture}
   \note{Ouvrir sur une question concrète. Comment retrouver une mesure de
     barrage, en identifier la source et vérifier une variation inhabituelle ?}
 \end{frame}
+\endgroup
 
 \begin{frame}[t]{Plan de la soutenance}
   \vspace{0.25cm}
-  \EntreePlan{01}{contexte}{Contexte et données du Tensift}
+  \EntreePlan{01}{contexte}{\AxeContexte}
     {Pourquoi centraliser les relevés et que couvre le jeu de données officiel ?}
   \SeparateurPlan
-  \EntreePlan{02}{architecture}{Architecture et démonstration}
+  \EntreePlan{02}{architecture}{\AxeArchitecture}
     {Du classeur source à la consultation d'un relevé sur le Web et sur mobile.}
   \SeparateurPlan
-  \EntreePlan{03}{analyse}{Analyse IA et évaluation}
+  \EntreePlan{03}{analyse}{\AxeAnalyse}
     {Variations inhabituelles, rejeu à J+7 et conditions de la prévision.}
   \SeparateurPlan
-  \EntreePlan{04}{perspectives}{Perspectives et conclusion}
+  \EntreePlan{04}{perspectives}{\AxePerspectives}
     {Ce que la plateforme apporte déjà et les données nécessaires pour aller plus loin.}
   \note{Annoncer la démonstration d'un relevé, puis la façon dont le projet
     distingue une variation à examiner d'une prévision à évaluer.}
 \end{frame}
 
-\begin{frame}[t,label=contexte]{Des relevés officiels à un suivi vérifiable}
+\section{\AxeContexte}
+\begin{frame}[t,label=contexte]{\AxeContexte}
   \Intro{AquaMaroc AI réunit les relevés du Tensift dans une interface unique.
     Chaque mesure affichée reste reliée à son classeur d'origine.}
   \medskip
@@ -174,33 +213,38 @@
     \end{column}
   \end{columns}
   \bigskip
+\begingroup
+  \renewcommand{\arraystretch}{1.24}
   \begin{tabular}{@{}ll@{}}
     \textbf{Période observée} & Du 1\textsuperscript{er} août au 31 octobre 2026 \\
     \textbf{Données par relevé} & Réserve (Mm\textsuperscript{3}) et taux de remplissage (\%) \\
     \textbf{Licence indiquée} & ODbL \\
   \end{tabular}
+\endgroup
   \LigneSource{\href{\FicheTensift}{Fiche du jeu de données sur data.gov.ma}
     et documentation des sources du projet.}
   \note{La période correspond aux dates des mesures. L'audit de prévision
     vérifie séparément quand les données étaient accessibles.}
 \end{frame}
 
-\begin{frame}[t,label=architecture]{Architecture et circulation des données}
+\section{\AxeArchitecture}
+\begin{frame}[t,label=architecture]{\AxeArchitecture}
   \Intro{FastAPI fournit les mêmes données de lecture au tableau de bord
     Web et à l'application mobile.}
   \medskip
   \centering
   \begin{tikzpicture}[
     node distance=0.30cm and 0.37cm,
-    etape/.style={draw=Trait,fill=white,rounded corners=2pt,align=center,
+    etape/.style={draw=Trait,fill=Brume,rounded corners=2pt,align=center,
       text width=2.13cm,inner xsep=3pt,minimum height=1.12cm,
       font=\small,text=Marine},
-    flux/.style={-{Stealth[length=2.2mm]},draw=Turquoise,line width=0.8pt}
+    coeur/.style={etape,fill=Marine,draw=Marine,text=white},
+    flux/.style={-{Stealth[length=2.2mm]},draw=Turquoise,line width=0.95pt}
   ]
     \node[etape] (xlsx) {\textbf{Relevés XLSX}\\\scriptsize Classeur officiel};
     \node[etape,right=of xlsx] (import) {\textbf{Import local}\\\scriptsize Validation};
-    \node[etape,right=of import] (db) {\textbf{PostgreSQL}\\\scriptsize PostGIS et Alembic};
-    \node[etape,right=of db] (api) {\textbf{FastAPI}\\\scriptsize API REST en lecture};
+    \node[coeur,right=of import] (db) {\textbf{PostgreSQL}\\\scriptsize PostGIS et Alembic};
+    \node[coeur,right=of db] (api) {\textbf{FastAPI}\\\scriptsize API REST en lecture};
     \node[etape,right=of api,yshift=0.73cm] (web) {\textbf{Next.js}\\\scriptsize Web et ECharts};
     \node[etape,right=of api,yshift=-0.73cm] (mobile) {\textbf{Flutter}\\\scriptsize Client mobile};
     \draw[flux] (xlsx) -- (import);
@@ -221,7 +265,6 @@
 \begin{frame}[t]{Chaque mesure garde sa provenance}
   \Intro{La commande locale d'import rattache les relevés au classeur et à
     l'onglet d'origine.}
-  \medskip
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.47\textwidth}
       \Rubrique{Contrôles à l'import}
@@ -269,8 +312,9 @@
     Reprendre cette date sur la diapositive du rejeu à J+7.}
 \end{frame}
 
-\begin{frame}[t,label=analyse]{Repérer les variations avec Isolation Forest}
-  \Intro{L'étude compare octobre 2026 aux relevés d'août et de septembre.}
+\section{\AxeAnalyse}
+\begin{frame}[t,label=analyse]{\AxeAnalyse}
+  \Intro{Isolation Forest compare les variations d'octobre 2026 à celles d'août et de septembre.}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.61\textwidth}
       \Rubrique{Méthode}
@@ -296,16 +340,23 @@
   \Intro{L'historique et la disponibilité documentée des données
     déterminent l'éligibilité à chaque horizon.}
   \medskip
-  \begin{tabular}{@{}lrr@{}}
-    \toprule
-    \textbf{Indicateur de l'audit} & \textbf{J+7} & \textbf{J+30} \\
-    \midrule
+\begingroup
+  \small
+  \renewcommand{\arraystretch}{1.19}
+  \begin{tabular}{lrr}
+    \rowcolor{Marine}
+    \textcolor{white}{\textbf{Indicateur de l'audit}} &
+    \textcolor{white}{\textbf{J+7}} &
+    \textcolor{white}{\textbf{J+30}} \\
+    \rowcolor{white}
     Couples en validation après purge & 80 & 0 \\
     Couples en test final après purge & 60 & 0 \\
+    \rowcolor{white}
     Couples à publication vérifiée & 0 & 0 \\
-    Décision & Historique insuffisant & Historique insuffisant \\
-    \bottomrule
+    \rowcolor{Brume}
+    \textbf{Décision} & \textbf{Historique insuffisant} & \textbf{Historique insuffisant} \\
   \end{tabular}
+\endgroup
   \Encadre{L'entraînement avancé des prévisions officielles reste
     désactivé. CatBoost, XGBoost et LightGBM sont des candidats à tester
     lorsque l'audit valide un horizon.}
@@ -321,17 +372,30 @@
   \medskip
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.65\textwidth}
-      \Rubrique{Écart absolu par barrage, en points}
+      \Rubrique{Erreur du rejeu par barrage}
       \begin{tikzpicture}[x=0.43cm,y=0.47cm]
+        \foreach \graduation in {2,4,6,8} {
+          \draw[Trait!65!Papier,line width=0.35pt] (\graduation,0) -- (\graduation,4.77);
+        }
         \draw[Trait] (0,0) -- (0,4.85);
-        \foreach \rang/\ecart/\valeur/\barrage in {
-          4/1.1631/{1,16}/{Abou El Abess Sebti},
-          3/0.8498/{0,85}/{Bge My abdrhmane},
-          2/7.9433/{7,94}/{Lalla Takerkoust},
-          1/1.2239/{1,22}/{Sd Mohamed Ben Slimane El Jazouli},
-          0/0.8818/{0,88}/{Yacoub El Mansour}} {
+        \draw[Trait] (0,0) -- (8.15,0);
+        \node[anchor=south east,text=Ardoise,font=\scriptsize\bfseries]
+          at (0,4.9) {Barrage};
+        \foreach \graduation in {0,2,4,6,8} {
+          \draw[Trait] (\graduation,0) -- (\graduation,-0.12);
+          \node[anchor=north,text=Ardoise,font=\scriptsize,inner sep=1pt]
+            at (\graduation,-0.12) {\graduation};
+        }
+        \node[anchor=north,text=Ardoise,font=\scriptsize\bfseries]
+          at (4,-0.67) {Écart absolu (points de pourcentage)};
+        \foreach \rang/\ecart/\valeur/\barrage/\encreBarre in {
+          4/1.1631/{1,16}/{Abou El Abess Sebti}/Ardoise,
+          3/0.8498/{0,85}/{Bge My abdrhmane}/Ardoise,
+          2/7.9433/{7,94}/{Lalla Takerkoust}/Turquoise,
+          1/1.2239/{1,22}/{Sd Mohamed Ben Slimane El Jazouli}/Ardoise,
+          0/0.8818/{0,88}/{Ouirgane}/Ardoise} {
           \node[anchor=east,text=Encre,font=\scriptsize] at (0,\rang+0.42) {\barrage};
-          \fill[Turquoise] (0,\rang+0.17) rectangle (\ecart,\rang+0.67);
+          \fill[\encreBarre] (0,\rang+0.17) rectangle (\ecart,\rang+0.67);
           \node[anchor=west,text=Marine,font=\scriptsize\bfseries] at (\ecart,\rang+0.42) {\valeur};
         }
       \end{tikzpicture}
@@ -370,7 +434,8 @@
     Indiquer explicitement le mode démonstration lors de l'ouverture du carnet.}
 \end{frame}
 
-\begin{frame}[t,label=perspectives]{Suite du projet}
+\section{\AxePerspectives}
+\begin{frame}[t,label=perspectives]{\AxePerspectives}
   \Intro{Le suivi du Tensift s'appuie sur les relevés audités. La prévision
     exige un historique plus long et daté.}
   \medskip
@@ -394,29 +459,44 @@
 
 \begin{frame}[t]{Sources et documentation}
   \medskip
-  \Rubrique{Données officielles}
-  \href{\FicheTensift}{Situation journalière des barrages dans le bassin du Tensift}\\
-  {\small\color{Ardoise}Agence du bassin hydraulique de Tensift, portail data.gov.ma}
-  \bigskip
-
-  \Rubrique{Code et rapports du projet}
-  \begin{itemize}
-    \item \href{\Depot}{Dépôt GitHub AquaMaroc AI}
-    \item \href{\Depot/blob/main/docs/architecture.md}{Architecture} et
-      \href{\Depot/blob/main/docs/ingestion.md}{contrat d'import}
-    \item \href{\Depot/blob/main/machine-learning/reports/variations-ia.md}{Étude des variations inhabituelles}
-    \item \href{\Depot/blob/main/machine-learning/reports/data_readiness.md}{Audit d'éligibilité des données}
-      et \href{\Depot/blob/main/machine-learning/reports/previsions-mensuelles.md}{rejeu à J+7}
-  \end{itemize}
-  \LigneSource{Photo de couverture par \href{\CreditPhoto}{Timothy A. Gonsalves},
-    Wikimedia Commons, \href{\LicencePhoto}{CC BY-SA 4.0}.
-    Recadrage et voile de contraste.}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \Rubrique{Données officielles}
+      \href{\FicheTensift}{Situation journalière des barrages dans le bassin du Tensift}\par
+      \smallskip
+      {\small\color{Ardoise}Agence du bassin hydraulique de Tensift, portail data.gov.ma}
+      \bigskip
+      \LigneSource{Photo de couverture par \href{\CreditPhoto}{Timothy A. Gonsalves},
+        Wikimedia Commons, \href{\LicencePhoto}{CC BY-SA 4.0}.
+        Recadrage et voile de contraste.}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \Rubrique{Code et rapports du projet}
+      \begin{itemize}
+        \item \href{\Depot}{Dépôt GitHub AquaMaroc AI}
+        \item \href{\Depot/blob/main/docs/architecture.md}{Architecture} et
+          \href{\Depot/blob/main/docs/ingestion.md}{contrat d'import}
+        \item \href{\Depot/blob/main/machine-learning/reports/variations-ia.md}{Étude des variations inhabituelles}
+        \item \href{\Depot/blob/main/machine-learning/reports/data_readiness.md}{Audit d'éligibilité des données}
+          et \href{\Depot/blob/main/machine-learning/reports/previsions-mensuelles.md}{rejeu à J+7}
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 {
 \setbeamercolor{normal text}{fg=white,bg=Marine}
 \setbeamercolor{background canvas}{bg=Marine}
 \begin{frame}[plain,noframenumbering]
+  \begin{tikzpicture}[remember picture,overlay]
+    \clip (current page.south west) rectangle (current page.north east);
+    \fill[Menthe] (current page.north west) rectangle
+      ([xshift=35mm,yshift=-1.2mm] current page.north west);
+    \foreach \rayon in {2.20,2.62,3.04,3.46,3.88} {
+      \draw[Menthe!20!Marine,line width=0.55pt]
+        ([xshift=0.22cm,yshift=-1.45cm]current page.north east) circle[radius=\rayon cm];
+    }
+  \end{tikzpicture}%
   \vspace{0.22cm}
   {\small\bfseries\color{Menthe}CONCLUSION}\par
   \vspace{0.32cm}

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Map as LibreMap, Marker } from "maplibre-gl";
 import type { Snapshot } from "../lib/types";
 import { dateLabel, numberLabel } from "../lib/format";
+import { coordinates } from "../lib/reservoir-coordinates";
 import { Provenance } from "./status";
 
 export const bands = [
@@ -19,26 +20,6 @@ function bandOf(row: Snapshot) {
   return rate == null
     ? -1
     : bands.findIndex((b) => Number(rate) >= b.min && Number(rate) < b.max);
-}
-
-export function coordinates(row: Snapshot): [number, number] | null {
-  const { latitude, longitude, coordinates_source: source } = row.reservoir;
-  if (
-    !source?.trim() ||
-    latitude == null ||
-    longitude == null ||
-    !String(latitude).trim() ||
-    !String(longitude).trim()
-  )
-    return null;
-  const lat = Number(latitude),
-    lng = Number(longitude);
-  return Number.isFinite(lat) &&
-    Number.isFinite(lng) &&
-    Math.abs(lat) <= 90 &&
-    Math.abs(lng) <= 180
-    ? [lng, lat]
-    : null;
 }
 
 export function MapLegend({ compact = false }: { compact?: boolean }) {

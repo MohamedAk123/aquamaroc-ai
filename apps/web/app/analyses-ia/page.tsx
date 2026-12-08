@@ -49,6 +49,13 @@ export default function AnalysesIA() {
           </Link>
         </div>
       </section>
+      <section className="panel quality-journal">
+        <h2>Pluie et risque d’inondation en aval</h2>
+        <p>Consulter les prévisions de pluie au niveau des barrages et de débit dans les oueds en aval.</p>
+        <Link href="/analyses-ia/risque-inondation" className="button button-outline">
+          Consulter la pluie et les débits prévus
+        </Link>
+      </section>
       {state.loading ? (
         <LoadingState />
       ) : state.error ? (
